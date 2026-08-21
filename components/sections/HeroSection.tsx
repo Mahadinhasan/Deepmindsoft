@@ -1,0 +1,325 @@
+'use client';
+import { useEffect, useRef } from 'react';
+
+const techBadges = ['Next.js', 'React', 'Node.js', 'Flutter', 'AWS', 'Python', 'PostgreSQL', 'bKash API'];
+
+export default function HeroSection() {
+  const badgesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = badgesRef.current;
+    if (!el) return;
+    const badges = el.querySelectorAll('.hero__badge');
+    badges.forEach((b, i) => {
+      (b as HTMLElement).style.animationDelay = `${i * 0.15}s`;
+    });
+  }, []);
+
+  return (
+    <section id="hero" className="hero">
+      {/* Aurora */}
+      <div className="aurora-container">
+        <div className="aurora-blob aurora-blob-1" />
+        <div className="aurora-blob aurora-blob-2" />
+        <div className="aurora-blob aurora-blob-3" />
+      </div>
+
+      {/* Grid overlay */}
+      <div className="hero__grid-overlay" />
+
+      <div className="container hero__content">
+        <div className="hero__left">
+          <div className="section-badge">
+            <span className="badge-dot" />
+            🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust
+          </div>
+
+          <h1 className="hero__title">
+            Enterprise Software<br />
+            <span className="gradient-text">By Deepmind soft</span>
+          </h1>
+
+          <p className="hero__subtitle">
+            Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.
+          </p>
+
+          <div className="hero__ctas">
+            <a href="#contact" className="btn-primary hero__cta-primary">
+              Start Your Project (BDT)
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>
+            <a href="#portfolio" className="btn-secondary">
+              View Our Work
+            </a>
+          </div>
+
+          <div className="hero__stats">
+            {[['500+', 'Projects Done'], ['200+', 'Happy Clients'], ['98%', 'Satisfaction'], ['10+', 'Years Experience']].map(([num, label]) => (
+              <div key={label} className="hero__stat">
+                <span className="hero__stat-num gradient-text">{num}</span>
+                <span className="hero__stat-label">{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="hero__right">
+          {/* Dashboard Mockup */}
+          <div className="hero__mockup">
+            <div className="mockup__header">
+              <div className="mockup__dots">
+                <span className="dot dot-red" />
+                <span className="dot dot-yellow" />
+                <span className="dot dot-green" />
+              </div>
+              <span className="mockup__title">Deepmind soft — Enterprise ERP (BDT)</span>
+            </div>
+            <div className="mockup__body">
+              <div className="mockup__kpis">
+                {[{ label: 'Monthly Revenue', val: '৳ 2.8 Cr', up: true }, { label: 'Active Projects', val: '142', up: true }, { label: 'Engineers', val: '100+', up: true }].map((k) => (
+                  <div key={k.label} className="mockup__kpi">
+                    <span className="mockup__kpi-label">{k.label}</span>
+                    <span className="mockup__kpi-val">{k.val}</span>
+                    <span className="mockup__kpi-badge up">↑ 18%</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mockup__chart">
+                {[60, 80, 55, 90, 70, 95, 85, 100, 75, 110, 90, 120].map((h, i) => (
+                  <div key={i} className="mockup__bar" style={{ height: `${h * 0.7}px`, animationDelay: `${i * 0.06}s` }} />
+                ))}
+              </div>
+              <div className="mockup__rows">
+                {['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS'].map((p, i) => (
+                  <div key={p} className="mockup__row">
+                    <div className="mockup__row-dot" style={{ background: ['#6C63FF','#00D4FF','#10B981','#F59E0B'][i] }} />
+                    <span>{p}</span>
+                    <span className="mockup__row-status">Live (UTC+6)</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Floating badges */}
+          <div className="hero__badges" ref={badgesRef}>
+            {techBadges.map((badge, i) => (
+              <div
+                key={badge}
+                className="hero__badge glass-card"
+                style={{
+                  top: `${[5, 15, 62, 78, 8, 50, 35, 90][i]}%`,
+                  left: `${[-8, 85, -12, 80, 50, -15, 92, 45][i]}%`,
+                  animationDelay: `${i * 0.3}s`,
+                }}
+              >
+                {badge}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="hero__scroll-hint">
+        <div className="scroll-line" />
+        <span>Scroll to explore</span>
+      </div>
+
+      <style jsx>{`
+        .hero {
+          position: relative;
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          overflow: hidden;
+          padding: 8rem 0 4rem;
+        }
+        .hero__grid-overlay {
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+          background-size: 60px 60px;
+          pointer-events: none;
+          mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+        }
+        .hero__content {
+          position: relative;
+          z-index: 1;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 4rem;
+          align-items: center;
+        }
+        .badge-dot {
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: #10B981;
+          animation: pulse-glow 2s infinite;
+          display: inline-block;
+        }
+        .hero__title {
+          font-size: clamp(2.5rem, 5vw, 3.8rem);
+          font-weight: 900;
+          line-height: 1.1;
+          margin-bottom: 1.5rem;
+          font-family: 'Space Grotesk', sans-serif;
+        }
+        .hero__subtitle {
+          font-size: 1.125rem;
+          color: #94A3B8;
+          line-height: 1.75;
+          margin-bottom: 2.5rem;
+          max-width: 520px;
+        }
+        .hero__ctas {
+          display: flex;
+          gap: 1rem;
+          flex-wrap: wrap;
+          margin-bottom: 3rem;
+        }
+        .hero__cta-primary { padding: 16px 36px; font-size: 1rem; }
+        .hero__stats {
+          display: flex;
+          gap: 2rem;
+          flex-wrap: wrap;
+        }
+        .hero__stat {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .hero__stat-num { font-size: 1.5rem; font-weight: 800; }
+        .hero__stat-label { font-size: 0.8rem; color: #64748B; font-weight: 500; }
+
+        /* Mockup */
+        .hero__right {
+          position: relative;
+        }
+        .hero__mockup {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 16px;
+          overflow: hidden;
+          backdrop-filter: blur(20px);
+          box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 80px rgba(0,212,255,0.12);
+          animation: float 6s ease-in-out infinite;
+        }
+        .mockup__header {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 12px 16px;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          background: rgba(255,255,255,0.02);
+        }
+        .mockup__dots { display: flex; gap: 6px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-red { background: #EF4444; }
+        .dot-yellow { background: #F59E0B; }
+        .dot-green { background: #10B981; }
+        .mockup__title { font-size: 0.8rem; color: #94A3B8; font-weight: 500; }
+        .mockup__body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        .mockup__kpis { display: flex; gap: 0.75rem; }
+        .mockup__kpi {
+          flex: 1;
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 10px;
+          padding: 0.75rem;
+          display: flex; flex-direction: column; gap: 4px;
+        }
+        .mockup__kpi-label { font-size: 0.7rem; color: #64748B; }
+        .mockup__kpi-val { font-size: 1.05rem; font-weight: 700; font-family: 'Space Grotesk', sans-serif; color: #00D4FF; }
+        .mockup__kpi-badge {
+          font-size: 0.65rem;
+          font-weight: 600;
+          padding: 2px 6px;
+          border-radius: 999px;
+          width: fit-content;
+        }
+        .up { background: rgba(16,185,129,0.15); color: #10B981; }
+        .mockup__chart {
+          display: flex;
+          align-items: flex-end;
+          gap: 4px;
+          height: 80px;
+        }
+        .mockup__bar {
+          flex: 1;
+          background: linear-gradient(to top, #6C63FF, #00D4FF);
+          border-radius: 3px 3px 0 0;
+          opacity: 0.75;
+          animation: fadeInUp 0.5s ease both;
+        }
+        .mockup__rows { display: flex; flex-direction: column; gap: 6px; }
+        .mockup__row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.78rem;
+          color: #94A3B8;
+          padding: 6px 8px;
+          border-radius: 6px;
+          background: rgba(255,255,255,0.02);
+        }
+        .mockup__row-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .mockup__row-status {
+          margin-left: auto;
+          font-size: 0.65rem;
+          font-weight: 600;
+          padding: 2px 8px;
+          background: rgba(16,185,129,0.12);
+          color: #10B981;
+          border-radius: 999px;
+        }
+
+        /* Floating badges */
+        .hero__badges {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+        }
+        .hero__badge {
+          position: absolute;
+          padding: 6px 14px;
+          font-size: 0.72rem;
+          font-weight: 600;
+          white-space: nowrap;
+          color: #94A3B8;
+          border-radius: 999px;
+          animation: float 4s ease-in-out infinite;
+        }
+
+        /* Scroll hint */
+        .hero__scroll-hint {
+          position: absolute;
+          bottom: 2rem;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          z-index: 1;
+        }
+        .scroll-line {
+          width: 1px;
+          height: 40px;
+          background: linear-gradient(to bottom, rgba(0,212,255,0.6), transparent);
+          animation: fadeInUp 2s ease-in-out infinite;
+        }
+        .hero__scroll-hint span { font-size: 0.7rem; color: #64748B; letter-spacing: 0.1em; text-transform: uppercase; }
+
+        @media (max-width: 1024px) {
+          .hero__content { grid-template-columns: 1fr; gap: 3rem; }
+          .hero__right { display: none; }
+          .hero { min-height: auto; padding: 7rem 0 4rem; }
+        }
+      `}</style>
+    </section>
+  );
+}
