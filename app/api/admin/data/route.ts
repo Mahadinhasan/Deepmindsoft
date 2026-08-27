@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readDatabase, writeDatabase, getInitialSeedData, SiteDatabase } from '@/lib/db';
+import { isAuthorizedAdmin } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: true, data: db[collection] });
     }
 
-    // Return entire database (sanitize admin passwordHash)
+    // Return entire database (sanitize admin passwordHash & salt)
     const sanitized = {
       ...db,
       admin: {
@@ -21,13 +22,18 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ success: true, data: sanitized });
   } catch (error) {
-    console.error('Error fetching admin data:', error);
+    console.error('Error fetching data:', error);
     return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
+    // Strict admin authorization check
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized. Admin credentials required to modify data.' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { collection, item } = body;
 
@@ -59,6 +65,11 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    // Strict admin authorization check
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized. Admin credentials required.' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { collection, id, item, singleData } = body;
 
@@ -97,6 +108,11 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    // Strict admin authorization check
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized. Admin credentials required.' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const collection = searchParams.get('collection') as keyof SiteDatabase;
     const id = searchParams.get('id');
@@ -129,6 +145,11 @@ export async function DELETE(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
+    // Strict admin authorization check
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized. Admin credentials required.' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { action, collection, items } = body;
 

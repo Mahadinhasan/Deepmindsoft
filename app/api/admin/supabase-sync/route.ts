@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server';
-import { syncToSupabaseCloud, readDatabase } from '@/lib/db';
+import { syncToSupabaseCloud } from '@/lib/db';
 import { supabaseAdmin, SUPABASE_CONFIG } from '@/lib/supabase';
+import { isAuthorizedAdmin } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    // Check connection with Supabase
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { data, error } = await supabaseAdmin.from('site_store').select('updated_at').eq('key', 'deepmind_main_data').single();
 
     return NextResponse.json({
-      connected: !error || error.code === 'PGRST116', // PGRST116 means table exists but row not found
+      connected: !error || error.code === 'PGRST116',
       tableReady: !error || error.code === 'PGRST116',
       error: error ? error.message : null,
       config: {
@@ -27,8 +31,12 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    if (!isAuthorizedAdmin(request)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const result = await syncToSupabaseCloud();
     return NextResponse.json(result);
   } catch (err: any) {

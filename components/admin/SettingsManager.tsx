@@ -24,11 +24,12 @@ export default function SettingsManager() {
 
   // Password Change State
   const [passForm, setPassForm] = useState({
-    username: 'admin',
+    username: 'deepmind',
     currentPassword: '',
     newPassword: '',
     confirmNewPassword: '',
   });
+
   const [passLoading, setPassLoading] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
 
@@ -75,11 +76,12 @@ export default function SettingsManager() {
 
       showToast('Admin password changed successfully!');
       setPassForm({
-        username: 'admin',
+        username: 'deepmind',
         currentPassword: '',
         newPassword: '',
         confirmNewPassword: '',
       });
+
     } catch (err: any) {
       setPassError(err.message || 'Error updating password');
     } finally {

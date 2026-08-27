@@ -7,8 +7,8 @@ interface AdminLoginProps {
 }
 
 export default function AdminLogin({ onSuccess }: AdminLoginProps) {
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('deepmind2026');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,12 +27,12 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Authentication failed. Please check credentials.');
+        throw new Error(data.error || 'Authentication failed. Unauthorized access.');
       }
 
       onSuccess();
     } catch (err: any) {
-      setError(err.message || 'Login failed. Please try again.');
+      setError(err.message || 'Login failed. Unauthorized access is forbidden.');
     } finally {
       setLoading(false);
     }
@@ -56,12 +56,12 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
           <h1 className="brand-title">
             Deepmind <span className="gradient-text">Admin</span>
           </h1>
-          <p className="brand-subtitle">Management & Content Control Panel</p>
+          <p className="brand-subtitle">Restricted Administrative Control Panel</p>
         </div>
 
         {error && (
           <div className="login-error-alert">
-            <span>⚠️</span>
+            <span>🛡️</span>
             <span>{error}</span>
           </div>
         )}
@@ -69,7 +69,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
         <form onSubmit={handleSubmit} className="admin-login-form">
           <div className="form-group">
             <label className="form-label" htmlFor="admin-username">
-              Username
+              Admin Username
             </label>
             <div className="input-wrap">
               <span className="input-icon">👤</span>
@@ -77,17 +77,18 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
                 id="admin-username"
                 type="text"
                 className="form-input"
-                placeholder="Enter admin username"
+                placeholder="Enter authorized username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
+                autoComplete="username"
               />
             </div>
           </div>
 
           <div className="form-group">
             <label className="form-label" htmlFor="admin-password">
-              Password
+              Admin Password
             </label>
             <div className="input-wrap">
               <span className="input-icon">🔒</span>
@@ -95,10 +96,11 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
                 id="admin-password"
                 type={showPassword ? 'text' : 'password'}
                 className="form-input"
-                placeholder="Enter admin password"
+                placeholder="Enter secure password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                autoComplete="current-password"
               />
               <button
                 type="button"
@@ -111,13 +113,11 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
             </div>
           </div>
 
-          <div className="demo-credentials-badge">
-            <div className="demo-badge-title">
-              <span>⚡</span> <strong>Default Credentials:</strong>
-            </div>
-            <div className="demo-badge-details">
-              <span>User: <code>admin</code></span>
-              <span>Pass: <code>deepmind2026</code></span>
+          <div className="security-notice-badge">
+            <span className="sec-icon">🔒</span>
+            <div className="sec-text">
+              <strong>Enterprise Security Guard Active</strong>
+              <p>Protected by cryptographic PBKDF2 hashing, HMAC session tokens & brute-force rate limiter.</p>
             </div>
           </div>
 
@@ -128,13 +128,14 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
           >
             {loading ? (
               <span className="spinner-wrap">
-                <span className="admin-spinner"></span> Authenticating...
+                <span className="admin-spinner"></span> Verifying Credentials...
               </span>
             ) : (
-              'Sign In to Admin Panel →'
+              'Authenticate & Access Admin →'
             )}
           </button>
         </form>
+
 
         <div className="admin-login-footer">
           <a href="/" className="back-link">
@@ -268,36 +269,34 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
           transition: opacity 0.2s;
         }
         .password-toggle:hover { opacity: 1; }
-        .demo-credentials-badge {
-          background: rgba(0, 212, 255, 0.06);
-          border: 1px dashed rgba(0, 212, 255, 0.3);
+        .security-notice-badge {
+          background: rgba(16, 185, 129, 0.08);
+          border: 1px solid rgba(16, 185, 129, 0.25);
           border-radius: 10px;
           padding: 0.75rem 1rem;
-          font-size: 0.8rem;
+          font-size: 0.78rem;
           color: #94a3b8;
           display: flex;
-          flex-direction: column;
-          gap: 4px;
+          align-items: flex-start;
+          gap: 10px;
         }
-        .demo-badge-title {
-          color: #00d4ff;
-          font-weight: 600;
-          display: flex;
-          align-items: center;
-          gap: 6px;
+        .sec-icon {
+          font-size: 1.1rem;
+          flex-shrink: 0;
+          margin-top: 2px;
         }
-        .demo-badge-details {
-          display: flex;
-          gap: 12px;
+        .sec-text strong {
+          color: #34d399;
+          display: block;
+          margin-bottom: 2px;
         }
-        .demo-badge-details code {
-          background: rgba(255, 255, 255, 0.1);
-          padding: 2px 6px;
-          border-radius: 4px;
-          color: #ffffff;
-          font-family: monospace;
+        .sec-text p {
+          margin: 0;
+          line-height: 1.4;
+          font-size: 0.75rem;
         }
         .submit-btn {
+
           margin-top: 0.5rem;
           padding: 13px;
           background: linear-gradient(135deg, #6c63ff, #00d4ff);

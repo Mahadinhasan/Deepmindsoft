@@ -7,17 +7,10 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Check if session cookie or flag exists
-    const checkAuth = async () => {
+    // Strictly verify session token with server API
+    const verifyServerSession = async () => {
       try {
-        const hasLocalAuth = localStorage.getItem('deepmind_admin_auth') === 'true';
-        if (hasLocalAuth) {
-          setIsAuthenticated(true);
-          return;
-        }
-
-        // Also check server auth endpoint
-        const res = await fetch('/api/admin/auth');
+        const res = await fetch('/api/admin/auth', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated) {
@@ -31,11 +24,10 @@ export default function AdminPage() {
       }
     };
 
-    checkAuth();
+    verifyServerSession();
   }, []);
 
   const handleLoginSuccess = () => {
-    localStorage.setItem('deepmind_admin_auth', 'true');
     setIsAuthenticated(true);
   };
 
@@ -45,9 +37,9 @@ export default function AdminPage() {
     } catch (e) {
       console.error(e);
     }
-    localStorage.removeItem('deepmind_admin_auth');
     setIsAuthenticated(false);
   };
+
 
   if (isAuthenticated === null) {
     return (

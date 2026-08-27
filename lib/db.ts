@@ -41,8 +41,10 @@ export interface Subscriber {
 
 export interface AdminCredentials {
   username: string;
-  passwordHash: string; // Plain/SHA representation for lightweight local storage
+  passwordHash: string;
+  salt?: string;
 }
+
 
 export interface SiteDatabase {
   services: typeof services;
@@ -127,12 +129,14 @@ export function getInitialSeedData(): SiteDatabase {
       },
     ],
     admin: {
-      username: 'admin',
-      passwordHash: 'deepmind2026',
+      username: 'deepmind',
+      passwordHash: 'be9eeb2dd5fdfb37f353c80d3cbac214cbb9fd98fc58fa1af9695b9a7404433381f75b6510e170983f93d1772e942d6bdfe2f512e266eb1f37b239cd4209ed4d',
+      salt: 'bf2b36f8c1fe5a8dc8c5c157e7624cf7',
     },
     updatedAt: new Date().toISOString(),
   };
 }
+
 
 export function readDatabase(): SiteDatabase {
   try {
