@@ -1,11 +1,15 @@
 'use client';
 import { useState } from 'react';
-import { portfolioItems, portfolioCategories } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function PortfolioSection() {
+  const { data } = useSiteData();
+  const portfolioItems = data.portfolioItems || [];
+  const portfolioCategories = data.portfolioCategories || ['All', 'ERP', 'CRM', 'E-commerce', 'SaaS', 'NGO', 'Mobile'];
   const [active, setActive] = useState('All');
 
-  const filtered = active === 'All' ? portfolioItems : portfolioItems.filter((p) => p.category === active);
+  const filtered = active === 'All' ? portfolioItems : portfolioItems.filter((p: any) => p.category === active);
+
 
   return (
     <section id="portfolio" className="section-padding" style={{ background: '#0D1117' }}>

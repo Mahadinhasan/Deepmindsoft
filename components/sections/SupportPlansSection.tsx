@@ -1,9 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { supportPlans } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function SupportPlansSection() {
+  const { data } = useSiteData();
+  const supportPlans = data.supportPlans || [];
   const [annual, setAnnual] = useState(false);
+
 
   return (
     <section id="support" className="section-padding" style={{ background: 'var(--color-bg)' }}>

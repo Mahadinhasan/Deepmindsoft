@@ -1,7 +1,10 @@
 'use client';
-import { blogPosts } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function BlogSection() {
+  const { data } = useSiteData();
+  const blogPosts = data.blogPosts || [];
+
   return (
     <section id="blog" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>
       <div className="blog__glow" />

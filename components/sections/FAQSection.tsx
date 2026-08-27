@@ -1,9 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { faqs } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function FAQSection() {
+  const { data } = useSiteData();
+  const faqs = data.faqs || [];
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
 
   return (
     <section id="faq" className="section-padding" style={{ background: 'var(--color-bg)' }}>

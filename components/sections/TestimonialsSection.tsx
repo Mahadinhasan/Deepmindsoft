@@ -1,12 +1,15 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { testimonials } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function TestimonialsSection() {
+  const { data } = useSiteData();
+  const testimonials = data.testimonials || [];
   const [active, setActive] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startAuto = () => {
+    if (testimonials.length === 0) return;
     intervalRef.current = setInterval(() => {
       setActive((prev) => (prev + 1) % testimonials.length);
     }, 5000);
@@ -15,7 +18,8 @@ export default function TestimonialsSection() {
   useEffect(() => {
     startAuto();
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, []);
+  }, [testimonials.length]);
+
 
   const handleSelect = (i: number) => {
     setActive(i);

@@ -1,7 +1,10 @@
 'use client';
-import { teamMembers } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function TeamSection() {
+  const { data } = useSiteData();
+  const teamMembers = data.teamMembers || [];
+
   return (
     <section id="team" className="section-padding" style={{ background: 'var(--color-bg)' }}>
       <div className="container">

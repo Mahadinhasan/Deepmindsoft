@@ -1,8 +1,20 @@
 'use client';
 import Image from 'next/image';
-import { companySocials } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function Footer() {
+  const { data } = useSiteData();
+  const companySocials = data.companySocials || {
+    facebook: 'https://facebook.com/deepmindsoft',
+    instagram: 'https://instagram.com/deepmindsoft',
+    github: 'https://github.com/deepmindsoft',
+    tiktok: 'https://tiktok.com/@deepmindsoft',
+    email: 'contact@deepmindsoft.com',
+    phone: '+880 1700-000000',
+    address: 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+    timezone: 'Asia/Dhaka (UTC+6)',
+  };
+
   const links = {
     Services: ['Custom Software', 'ERP Solutions', 'CRM Development', 'SaaS Platform', 'Mobile Apps (Flutter)', 'E-Commerce BD'],
     Products: ['deepmind ERP', 'deepmind CRM', 'ShopVault BD', 'PocketOps Mobile'],
@@ -49,11 +61,11 @@ export default function Footer() {
             <div className="footer__meta-info">
               <div className="footer__meta-item">
                 <span className="meta-icon">📍</span>
-                <span>Dhaka, Bangladesh</span>
+                <span>{companySocials.address || 'Dhaka, Bangladesh'}</span>
               </div>
               <div className="footer__meta-item">
                 <span className="meta-icon">🕒</span>
-                <span>Time Zone: UTC +6 (Asia/Dhaka)</span>
+                <span>Time Zone: {companySocials.timezone || 'UTC +6 (Asia/Dhaka)'}</span>
               </div>
               <div className="footer__meta-item">
                 <span className="meta-icon">✉️</span>
@@ -91,6 +103,17 @@ export default function Footer() {
                       <a href="#" className="footer__col-link">{item}</a>
                     </li>
                   ))}
+                  {category === 'Support' && (
+                    <li>
+                      <a
+                        href="/admin"
+                        className="footer__col-link"
+                        style={{ color: '#00D4FF', fontWeight: 600 }}
+                      >
+                        ⚡ Admin Control Panel
+                      </a>
+                    </li>
+                  )}
                 </ul>
               </div>
             ))}
@@ -105,10 +128,17 @@ export default function Footer() {
             <span className="footer__badge">🇧🇩 Asia/Bangladesh (UTC+6)</span>
             <span className="footer__badge">ISO 9001:2015</span>
             <span className="footer__badge">SOC 2 Compliant</span>
-            <span className="footer__badge">BDT Currency Supported</span>
+            <a
+              href="/admin"
+              className="footer__badge"
+              style={{ color: '#00D4FF', textDecoration: 'none', border: '1px solid rgba(0, 212, 255, 0.4)' }}
+            >
+              🔒 Admin Login
+            </a>
           </div>
         </div>
       </div>
+
 
       <style jsx>{`
         .footer {

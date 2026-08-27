@@ -1,7 +1,10 @@
 'use client';
-import { products } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function ProductsSection() {
+  const { data } = useSiteData();
+  const products = data.products || [];
+
   return (
     <section id="products" className="section-padding" style={{ background: 'var(--color-bg)' }}>
       <div className="container">

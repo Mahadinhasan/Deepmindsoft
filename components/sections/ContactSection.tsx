@@ -1,8 +1,20 @@
 'use client';
 import { useState } from 'react';
-import { companySocials } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function ContactSection() {
+  const { data } = useSiteData();
+  const companySocials = data.companySocials || {
+    facebook: 'https://facebook.com/deepmindsoft',
+    instagram: 'https://instagram.com/deepmindsoft',
+    github: 'https://github.com/deepmindsoft',
+    tiktok: 'https://tiktok.com/@deepmindsoft',
+    email: 'contact@deepmindsoft.com',
+    phone: '+880 1700-000000',
+    address: 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+    timezone: 'Asia/Dhaka (UTC+6)',
+  };
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -15,14 +27,23 @@ export default function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+    } catch (err) {
+      console.error('Inquiry submission error:', err);
+    } finally {
       setLoading(false);
       setSubmitted(true);
-    }, 900);
+    }
   };
+
 
   const socials = [
     { name: 'Facebook', url: companySocials.facebook, label: 'fb/deepmindsoft' },

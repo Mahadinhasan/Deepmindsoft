@@ -73,6 +73,9 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar__actions">
+          <a href="/admin" className="navbar__admin-link" title="Admin Portal">
+            🔒 Admin
+          </a>
           <a href="#contact" className="btn-primary navbar__cta">Get a Free Quote</a>
           <button
             id="mobile-menu-btn"
@@ -99,11 +102,20 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
+          <a
+            href="/admin"
+            className="navbar__mobile-link"
+            style={{ color: '#00D4FF', fontWeight: 600 }}
+            onClick={() => setMobileOpen(false)}
+          >
+            🔒 Admin Control Panel
+          </a>
           <a href="#contact" className="btn-primary" style={{ marginTop: '1rem', textAlign: 'center' }}>
             Get a Free Quote
           </a>
         </div>
       )}
+
 
       <style jsx>{`
         .navbar {
@@ -190,13 +202,24 @@ export default function Navbar() {
           background: rgba(255,255,255,0.06);
         }
         .navbar__link--active { color: #00D4FF; }
-        .navbar__actions {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          flex-shrink: 0;
+        .navbar__admin-link {
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: #94A3B8;
+          text-decoration: none;
+          padding: 6px 10px;
+          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          background: rgba(255, 255, 255, 0.03);
+          transition: all 0.2s;
+        }
+        .navbar__admin-link:hover {
+          color: #00D4FF;
+          border-color: rgba(0, 212, 255, 0.4);
+          background: rgba(0, 212, 255, 0.1);
         }
         .navbar__cta { padding: 10px 22px; font-size: 0.875rem; }
+
         .navbar__hamburger {
           display: none;
           flex-direction: column;

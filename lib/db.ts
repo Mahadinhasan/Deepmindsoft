@@ -1,0 +1,219 @@
+import fs from 'fs';
+import path from 'path';
+import { supabaseAdmin } from './supabase';
+import {
+  services,
+  industries,
+  products,
+  processSteps,
+  techCategories,
+  portfolioItems,
+  portfolioCategories,
+  testimonials,
+  supportPlans,
+  pricingTiers,
+  faqs,
+  blogPosts,
+  teamMembers,
+  jobListings,
+  benefits,
+  companySocials,
+} from './data';
+
+export interface Inquiry {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  service?: string;
+  budget?: string;
+  message: string;
+  status: 'new' | 'read' | 'replied' | 'archived';
+  createdAt: string;
+}
+
+export interface Subscriber {
+  id: string;
+  email: string;
+  subscribedAt: string;
+}
+
+export interface AdminCredentials {
+  username: string;
+  passwordHash: string; // Plain/SHA representation for lightweight local storage
+}
+
+export interface SiteDatabase {
+  services: typeof services;
+  industries: typeof industries;
+  products: typeof products;
+  processSteps: typeof processSteps;
+  techCategories: typeof techCategories;
+  portfolioItems: typeof portfolioItems;
+  portfolioCategories: typeof portfolioCategories;
+  testimonials: typeof testimonials;
+  supportPlans: typeof supportPlans;
+  pricingTiers: typeof pricingTiers;
+  faqs: typeof faqs;
+  blogPosts: typeof blogPosts;
+  teamMembers: typeof teamMembers;
+  jobListings: typeof jobListings;
+  benefits: typeof benefits;
+  companySocials: typeof companySocials;
+  inquiries: Inquiry[];
+  subscribers: Subscriber[];
+  admin: AdminCredentials;
+  updatedAt: string;
+}
+
+const DATA_DIR = path.join(process.cwd(), 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+export function getInitialSeedData(): SiteDatabase {
+  return {
+    services: JSON.parse(JSON.stringify(services)),
+    industries: JSON.parse(JSON.stringify(industries)),
+    products: JSON.parse(JSON.stringify(products)),
+    processSteps: JSON.parse(JSON.stringify(processSteps)),
+    techCategories: JSON.parse(JSON.stringify(techCategories)),
+    portfolioItems: JSON.parse(JSON.stringify(portfolioItems)),
+    portfolioCategories: JSON.parse(JSON.stringify(portfolioCategories)),
+    testimonials: JSON.parse(JSON.stringify(testimonials)),
+    supportPlans: JSON.parse(JSON.stringify(supportPlans)),
+    pricingTiers: JSON.parse(JSON.stringify(pricingTiers)),
+    faqs: JSON.parse(JSON.stringify(faqs)),
+    blogPosts: JSON.parse(JSON.stringify(blogPosts)),
+    teamMembers: JSON.parse(JSON.stringify(teamMembers)),
+    jobListings: JSON.parse(JSON.stringify(jobListings)),
+    benefits: JSON.parse(JSON.stringify(benefits)),
+    companySocials: JSON.parse(JSON.stringify(companySocials)),
+    inquiries: [
+      {
+        id: 'inq-seed-1',
+        name: 'Tanvir Hossain',
+        email: 'tanvir@apexfin.com.bd',
+        phone: '+880 1819-234567',
+        company: 'Apex Financial Services Ltd.',
+        service: 'ERP Solutions',
+        budget: '৳5 Lakh - ৳10 Lakh (BDT)',
+        message: 'Looking for a custom multi-branch accounting and ERP solution with bKash API integration and audit compliance.',
+        status: 'new',
+        createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'inq-seed-2',
+        name: 'Mahmuda Akhter',
+        email: 'm.akhter@carepoint-dhaka.org',
+        phone: '+880 1711-987654',
+        company: 'CarePoint Health Diagnostic',
+        service: 'Custom Software',
+        budget: '৳3 Lakh - ৳5 Lakh (BDT)',
+        message: 'We need to upgrade our patient diagnostic management software with SMS automated reports for Dhaka and Chittagong centers.',
+        status: 'read',
+        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      },
+    ],
+    subscribers: [
+      {
+        id: 'sub-1',
+        email: 'ceo@techstartupbd.com',
+        subscribedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+      {
+        id: 'sub-2',
+        email: 'info@dhakalogistics.com',
+        subscribedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+    ],
+    admin: {
+      username: 'admin',
+      passwordHash: 'deepmind2026',
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function readDatabase(): SiteDatabase {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    if (!fs.existsSync(DB_FILE)) {
+      const seed = getInitialSeedData();
+      fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), 'utf-8');
+      return seed;
+    }
+
+    const content = fs.readFileSync(DB_FILE, 'utf-8');
+    const parsed = JSON.parse(content);
+
+    // Merge any missing keys from initial seed if structure changes
+    const seed = getInitialSeedData();
+    let needsRewrite = false;
+    for (const key of Object.keys(seed) as Array<keyof SiteDatabase>) {
+      if (parsed[key] === undefined) {
+        (parsed as any)[key] = (seed as any)[key];
+        needsRewrite = true;
+      }
+    }
+
+    if (needsRewrite) {
+      fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
+    }
+
+    return parsed as SiteDatabase;
+  } catch (error) {
+    console.error('Error reading DB file, returning initial seed data:', error);
+    return getInitialSeedData();
+  }
+}
+
+export function writeDatabase(data: SiteDatabase): boolean {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    data.updatedAt = new Date().toISOString();
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+
+    // Asynchronously replicate to Supabase cloud if table exists
+    (async () => {
+      try {
+        await supabaseAdmin.from('site_store').upsert({
+          key: 'deepmind_main_data',
+          value: data,
+          updated_at: new Date().toISOString(),
+        });
+      } catch (err) {
+        // Silently continue if Supabase table is not yet created
+      }
+    })();
+
+    return true;
+  } catch (error) {
+    console.error('Error writing to DB file:', error);
+    return false;
+  }
+}
+
+export async function syncToSupabaseCloud(): Promise<{ success: boolean; message: string }> {
+  try {
+    const localData = readDatabase();
+    const { error } = await supabaseAdmin.from('site_store').upsert({
+      key: 'deepmind_main_data',
+      value: localData,
+      updated_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      return { success: false, message: error.message };
+    }
+
+    return { success: true, message: 'Successfully synced all data to Supabase Cloud!' };
+  } catch (err: any) {
+    return { success: false, message: err?.message || 'Failed to sync with Supabase' };
+  }
+}
+

@@ -1,9 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { pricingTiers } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function PricingSection() {
+  const { data } = useSiteData();
+  const pricingTiers = data.pricingTiers || [];
   const [annual, setAnnual] = useState(false);
+
 
   return (
     <section id="pricing" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>

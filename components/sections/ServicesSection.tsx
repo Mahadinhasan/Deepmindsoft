@@ -1,5 +1,5 @@
 'use client';
-import { services } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 const iconMap: Record<string, string> = {
   Code2: '💻', LayoutGrid: '⬡', Users: '👥', Cloud: '☁️',
@@ -7,6 +7,9 @@ const iconMap: Record<string, string> = {
 };
 
 export default function ServicesSection() {
+  const { data } = useSiteData();
+  const services = data.services || [];
+
   return (
     <section id="services" className="section-padding" style={{ background: 'var(--color-bg)' }}>
       <div className="container">
