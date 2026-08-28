@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function NewsletterSection() {
+  const { refreshData } = useSiteData();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
 
@@ -10,11 +12,14 @@ export default function NewsletterSection() {
     if (!email) return;
     setStatus('loading');
     try {
-      await fetch('/api/newsletter', {
+      const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
+      if (res.ok) {
+        await refreshData();
+      }
     } catch (e) {
       console.error(e);
     } finally {

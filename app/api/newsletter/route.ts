@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readDatabase, writeDatabase, Subscriber } from '@/lib/db';
+import { supabaseAdmin } from '@/lib/supabase';
 
 export async function POST(request: Request) {
   try {
@@ -32,6 +33,19 @@ export async function POST(request: Request) {
 
     db.subscribers.unshift(newSub);
     writeDatabase(db);
+
+    // Also replicate directly to Supabase cloud subscribers table
+    (async () => {
+      try {
+        await supabaseAdmin.from('subscribers').insert({
+          id: newSub.id,
+          email: newSub.email,
+          subscribed_at: newSub.subscribedAt,
+        });
+      } catch {
+        // Silently continue if table not yet created
+      }
+    })();
 
     return NextResponse.json({
       success: true,

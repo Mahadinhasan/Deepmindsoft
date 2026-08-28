@@ -1,10 +1,10 @@
 'use client';
 import { useSiteData } from '@/lib/DataContext';
-import { benefits } from '@/lib/data';
 
 export default function CareersSection() {
   const { data } = useSiteData();
   const jobListings = data.jobListings || [];
+  const benefits = data.benefits || [];
 
   return (
     <section id="careers" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>

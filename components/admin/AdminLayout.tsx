@@ -13,6 +13,7 @@ import TestimonialsManager from './TestimonialsManager';
 import PricingManager from './PricingManager';
 import FAQManager from './FAQManager';
 import InquiriesManager from './InquiriesManager';
+import HeroManager from './HeroManager';
 import SettingsManager from './SettingsManager';
 
 interface AdminLayoutProps {
@@ -21,6 +22,7 @@ interface AdminLayoutProps {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+  { id: 'hero', label: 'Hero & Branding', icon: '✨' },
   { id: 'services', label: 'Services', icon: '💻', badgeKey: 'services' },
   { id: 'products', label: 'Products Suite', icon: '📦', badgeKey: 'products' },
   { id: 'portfolio', label: 'Portfolio Projects', icon: '🚀', badgeKey: 'portfolioItems' },
@@ -143,6 +145,7 @@ export default function AdminLayout({ onLogout }: AdminLayoutProps) {
         {/* Content Body */}
         <main className="admin-content">
           {activeTab === 'dashboard' && <DashboardOverview onNavigate={setActiveTab} />}
+          {activeTab === 'hero' && <HeroManager />}
           {activeTab === 'services' && <ServicesManager />}
           {activeTab === 'products' && <ProductsManager />}
           {activeTab === 'portfolio' && <PortfolioManager />}

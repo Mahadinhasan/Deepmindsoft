@@ -18,6 +18,7 @@ import {
   jobListings,
   benefits,
   companySocials,
+  heroContent,
 } from './data';
 
 export interface Inquiry {
@@ -63,6 +64,7 @@ export interface SiteDatabase {
   jobListings: typeof jobListings;
   benefits: typeof benefits;
   companySocials: typeof companySocials;
+  heroContent: typeof heroContent;
   inquiries: Inquiry[];
   subscribers: Subscriber[];
   admin: AdminCredentials;
@@ -90,6 +92,7 @@ export function getInitialSeedData(): SiteDatabase {
     jobListings: JSON.parse(JSON.stringify(jobListings)),
     benefits: JSON.parse(JSON.stringify(benefits)),
     companySocials: JSON.parse(JSON.stringify(companySocials)),
+    heroContent: JSON.parse(JSON.stringify(heroContent)),
     inquiries: [
       {
         id: 'inq-seed-1',
@@ -163,6 +166,27 @@ export function readDatabase(): SiteDatabase {
       }
     }
 
+    if (parsed.companySocials) {
+      for (const sKey of Object.keys(seed.companySocials) as Array<keyof typeof seed.companySocials>) {
+        if (parsed.companySocials[sKey] === undefined) {
+          (parsed.companySocials as any)[sKey] = (seed.companySocials as any)[sKey];
+          needsRewrite = true;
+        }
+      }
+    }
+
+    if (parsed.heroContent) {
+      for (const hKey of Object.keys(seed.heroContent) as Array<keyof typeof seed.heroContent>) {
+        if (parsed.heroContent[hKey] === undefined) {
+          (parsed.heroContent as any)[hKey] = (seed.heroContent as any)[hKey];
+          needsRewrite = true;
+        }
+      }
+    } else {
+      parsed.heroContent = JSON.parse(JSON.stringify(seed.heroContent));
+      needsRewrite = true;
+    }
+
     if (needsRewrite) {
       fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
     }
@@ -172,6 +196,31 @@ export function readDatabase(): SiteDatabase {
     console.error('Error reading DB file, returning initial seed data:', error);
     return getInitialSeedData();
   }
+}
+
+export async function readDatabaseAsync(): Promise<SiteDatabase> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('site_store')
+      .select('value')
+      .eq('key', 'deepmind_main_data')
+      .single();
+
+    if (!error && data?.value) {
+      try {
+        if (!fs.existsSync(DATA_DIR)) {
+          fs.mkdirSync(DATA_DIR, { recursive: true });
+        }
+        fs.writeFileSync(DB_FILE, JSON.stringify(data.value, null, 2), 'utf-8');
+      } catch {
+        // Continue with Supabase data
+      }
+      return data.value as SiteDatabase;
+    }
+  } catch {
+    // Continue with local file
+  }
+  return readDatabase();
 }
 
 export function writeDatabase(data: SiteDatabase): boolean {
@@ -190,7 +239,7 @@ export function writeDatabase(data: SiteDatabase): boolean {
           value: data,
           updated_at: new Date().toISOString(),
         });
-      } catch (err) {
+      } catch {
         // Silently continue if Supabase table is not yet created
       }
     })();
@@ -202,7 +251,7 @@ export function writeDatabase(data: SiteDatabase): boolean {
   }
 }
 
-export async function syncToSupabaseCloud(): Promise<{ success: boolean; message: string }> {
+export async function syncToSupabaseCloud(): Promise<{ success: boolean; message: string; details?: any }> {
   try {
     const localData = readDatabase();
     const { error } = await supabaseAdmin.from('site_store').upsert({
@@ -212,12 +261,49 @@ export async function syncToSupabaseCloud(): Promise<{ success: boolean; message
     });
 
     if (error) {
-      return { success: false, message: error.message };
+      return {
+        success: false,
+        message: `Supabase Table not ready: ${error.message}. Please run the schema SQL in Supabase SQL Editor.`,
+        details: error,
+      };
     }
 
-    return { success: true, message: 'Successfully synced all data to Supabase Cloud!' };
+    // Also sync inquiries if any
+    if (localData.inquiries?.length) {
+      try {
+        await supabaseAdmin.from('inquiries').upsert(
+          localData.inquiries.map((inq) => ({
+            id: inq.id,
+            name: inq.name,
+            email: inq.email,
+            phone: inq.phone || '',
+            company: inq.company || '',
+            service: inq.service || '',
+            budget: inq.budget || '',
+            message: inq.message,
+            status: inq.status,
+            created_at: inq.createdAt,
+          }))
+        );
+      } catch {}
+    }
+
+    // Also sync subscribers if any
+    if (localData.subscribers?.length) {
+      try {
+        await supabaseAdmin.from('subscribers').upsert(
+          localData.subscribers.map((s) => ({
+            id: s.id,
+            email: s.email,
+            subscribed_at: s.subscribedAt,
+          }))
+        );
+      } catch {}
+    }
+
+    return { success: true, message: 'Successfully synchronized all site data to Supabase Cloud!' };
   } catch (err: any) {
-    return { success: false, message: err?.message || 'Failed to sync with Supabase' };
+    return { success: false, message: err?.message || 'Failed to sync with Supabase Cloud' };
   }
 }
 

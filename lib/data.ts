@@ -479,14 +479,49 @@ export const benefits = [
   { icon: "👶", title: "Family & Parental Leave", desc: "Generous paid maternity and paternity leave policies for all parents" },
 ];
 
-// ─── Social Links ─────────────────────────────────────────────────────────────
+// ─── Social & Contact Information ─────────────────────────────────────────────
 export const companySocials = {
+  email: "contact@deepmindsoft.com",
+  careersEmail: "hr@deepmindsoft.com",
+  supportEmail: "support@deepmindsoft.com",
+  phone: "+880 1700-000000",
+  whatsapp: "+880 1700-000000",
+  address: "House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh",
+  officeHours: "Sun–Thu: 9:00 AM – 6:00 PM (BST)",
+  timezone: "Asia/Dhaka (UTC+6)",
   facebook: "https://facebook.com/deepmindsoft",
   instagram: "https://instagram.com/deepmindsoft",
+  linkedin: "https://linkedin.com/company/deepmindsoft",
   github: "https://github.com/deepmindsoft",
+  twitter: "https://twitter.com/deepmindsoft",
   tiktok: "https://tiktok.com/@deepmindsoft",
-  email: "contact@deepmindsoft.com",
-  phone: "+880 1700-000000",
-  address: "House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh",
-  timezone: "Asia/Dhaka (UTC+6)",
+  youtube: "https://youtube.com/@deepmindsoft",
+};
+
+// ─── Hero Section ─────────────────────────────────────────────────────────────
+export const heroContent = {
+  badge: "🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust",
+  titleMain: "Enterprise Software",
+  titleGradient: "By Deepmind soft",
+  subtitle: "Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.",
+  primaryCtaText: "Start Your Project (BDT)",
+  primaryCtaLink: "#contact",
+  secondaryCtaText: "View Our Work",
+  secondaryCtaLink: "#portfolio",
+  stats: [
+    { num: "500+", label: "Projects Done" },
+    { num: "200+", label: "Happy Clients" },
+    { num: "98%", label: "Satisfaction" },
+    { num: "10+", label: "Years Experience" },
+  ],
+  techBadges: ["Next.js", "React", "Node.js", "Flutter", "AWS", "Python", "PostgreSQL", "bKash API"],
+  mockup: {
+    title: "Deepmind soft — Enterprise ERP (BDT)",
+    kpis: [
+      { label: "Monthly Revenue", val: "৳ 2.8 Cr", change: "+18%" },
+      { label: "Active Projects", val: "142", change: "+12%" },
+      { label: "Engineers", val: "100+", change: "+25%" },
+    ],
+    showcaseProjects: ["CarePoint Healthcare ERP", "ApexFin CRM", "DeshiBazar App", "SkillUp LMS"],
+  },
 };

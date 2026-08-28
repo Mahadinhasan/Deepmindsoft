@@ -19,7 +19,7 @@ export default function AdminPage() {
           }
         }
         setIsAuthenticated(false);
-      } catch (e) {
+      } catch {
         setIsAuthenticated(false);
       }
     };

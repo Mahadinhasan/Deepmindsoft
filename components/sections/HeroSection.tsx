@@ -1,10 +1,47 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
+import { useSiteData } from '@/lib/DataContext';
 
-const techBadges = ['Next.js', 'React', 'Node.js', 'Flutter', 'AWS', 'Python', 'PostgreSQL', 'bKash API'];
+const DEFAULT_BADGES = ['Next.js', 'React', 'Node.js', 'Flutter', 'AWS', 'Python', 'PostgreSQL', 'bKash API'];
 
 export default function HeroSection() {
+  const { data } = useSiteData();
   const badgesRef = useRef<HTMLDivElement>(null);
+
+  const hero = data.heroContent || {
+    badge: '🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust',
+    titleMain: 'Enterprise Software',
+    titleGradient: 'By Deepmind soft',
+    subtitle: 'Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.',
+    primaryCtaText: 'Start Your Project (BDT)',
+    primaryCtaLink: '#contact',
+    secondaryCtaText: 'View Our Work',
+    secondaryCtaLink: '#portfolio',
+    stats: [
+      { num: '500+', label: 'Projects Done' },
+      { num: '200+', label: 'Happy Clients' },
+      { num: '98%', label: 'Satisfaction' },
+      { num: '10+', label: 'Years Experience' },
+    ],
+    techBadges: DEFAULT_BADGES,
+    mockup: {
+      title: 'Deepmind soft — Enterprise ERP (BDT)',
+      kpis: [
+        { label: 'Monthly Revenue', val: '৳ 2.8 Cr', change: '+18%' },
+        { label: 'Active Projects', val: '142', change: '+12%' },
+        { label: 'Engineers', val: '100+', change: '+25%' },
+      ],
+      showcaseProjects: ['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS'],
+    },
+  };
+
+  const techBadges = useMemo(() => hero.techBadges || DEFAULT_BADGES, [hero.techBadges]);
+  const statsList = useMemo(() => hero.stats || [
+    { num: '500+', label: 'Projects Done' },
+    { num: '200+', label: 'Happy Clients' },
+    { num: '98%', label: 'Satisfaction' },
+    { num: '10+', label: 'Years Experience' },
+  ], [hero.stats]);
 
   useEffect(() => {
     const el = badgesRef.current;
@@ -13,7 +50,7 @@ export default function HeroSection() {
     badges.forEach((b, i) => {
       (b as HTMLElement).style.animationDelay = `${i * 0.15}s`;
     });
-  }, []);
+  }, [techBadges]);
 
   return (
     <section id="hero" className="hero">
@@ -31,35 +68,35 @@ export default function HeroSection() {
         <div className="hero__left">
           <div className="section-badge">
             <span className="badge-dot" />
-            🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust
+            {hero.badge || '🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust'}
           </div>
 
           <h1 className="hero__title">
-            Enterprise Software<br />
-            <span className="gradient-text">By Deepmind soft</span>
+            {hero.titleMain || 'Enterprise Software'}<br />
+            <span className="gradient-text">{hero.titleGradient || 'By Deepmind soft'}</span>
           </h1>
 
           <p className="hero__subtitle">
-            Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.
+            {hero.subtitle || 'Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.'}
           </p>
 
           <div className="hero__ctas">
-            <a href="#contact" className="btn-primary hero__cta-primary">
-              Start Your Project (BDT)
+            <a href={hero.primaryCtaLink || '#contact'} className="btn-primary hero__cta-primary">
+              {hero.primaryCtaText || 'Start Your Project (BDT)'}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="m9 18 6-6-6-6"/>
               </svg>
             </a>
-            <a href="#portfolio" className="btn-secondary">
-              View Our Work
+            <a href={hero.secondaryCtaLink || '#portfolio'} className="btn-secondary">
+              {hero.secondaryCtaText || 'View Our Work'}
             </a>
           </div>
 
           <div className="hero__stats">
-            {[['500+', 'Projects Done'], ['200+', 'Happy Clients'], ['98%', 'Satisfaction'], ['10+', 'Years Experience']].map(([num, label]) => (
-              <div key={label} className="hero__stat">
-                <span className="hero__stat-num gradient-text">{num}</span>
-                <span className="hero__stat-label">{label}</span>
+            {statsList.map((stat) => (
+              <div key={stat.label} className="hero__stat">
+                <span className="hero__stat-num gradient-text">{stat.num}</span>
+                <span className="hero__stat-label">{stat.label}</span>
               </div>
             ))}
           </div>
@@ -74,15 +111,19 @@ export default function HeroSection() {
                 <span className="dot dot-yellow" />
                 <span className="dot dot-green" />
               </div>
-              <span className="mockup__title">Deepmind soft — Enterprise ERP (BDT)</span>
+              <span className="mockup__title">{hero.mockup?.title || 'Deepmind soft — Enterprise ERP (BDT)'}</span>
             </div>
             <div className="mockup__body">
               <div className="mockup__kpis">
-                {[{ label: 'Monthly Revenue', val: '৳ 2.8 Cr', up: true }, { label: 'Active Projects', val: '142', up: true }, { label: 'Engineers', val: '100+', up: true }].map((k) => (
+                {(hero.mockup?.kpis || [
+                  { label: 'Monthly Revenue', val: '৳ 2.8 Cr', change: '+18%' },
+                  { label: 'Active Projects', val: '142', change: '+12%' },
+                  { label: 'Engineers', val: '100+', change: '+25%' },
+                ]).map((k: any) => (
                   <div key={k.label} className="mockup__kpi">
                     <span className="mockup__kpi-label">{k.label}</span>
                     <span className="mockup__kpi-val">{k.val}</span>
-                    <span className="mockup__kpi-badge up">↑ 18%</span>
+                    <span className="mockup__kpi-badge up">↑ {k.change || '15%'}</span>
                   </div>
                 ))}
               </div>
@@ -92,9 +133,9 @@ export default function HeroSection() {
                 ))}
               </div>
               <div className="mockup__rows">
-                {['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS'].map((p, i) => (
+                {(hero.mockup?.showcaseProjects || ['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS']).map((p: string, i: number) => (
                   <div key={p} className="mockup__row">
-                    <div className="mockup__row-dot" style={{ background: ['#6C63FF','#00D4FF','#10B981','#F59E0B'][i] }} />
+                    <div className="mockup__row-dot" style={{ background: ['#6C63FF','#00D4FF','#10B981','#F59E0B'][i % 4] }} />
                     <span>{p}</span>
                     <span className="mockup__row-status">Live (UTC+6)</span>
                   </div>
@@ -105,14 +146,14 @@ export default function HeroSection() {
 
           {/* Floating badges */}
           <div className="hero__badges" ref={badgesRef}>
-            {techBadges.map((badge, i) => (
+            {techBadges.map((badge: string, i: number) => (
               <div
-                key={badge}
+                key={`${badge}-${i}`}
                 className="hero__badge glass-card"
                 style={{
-                  top: `${[5, 15, 62, 78, 8, 50, 35, 90][i]}%`,
-                  left: `${[-8, 85, -12, 80, 50, -15, 92, 45][i]}%`,
-                  animationDelay: `${i * 0.3}s`,
+                  top: `${[5, 15, 62, 78, 8, 50, 35, 90][i % 8]}%`,
+                  left: `${[-8, 85, -12, 80, 50, -15, 92, 45][i % 8]}%`,
+                  animationDelay: `${(i % 8) * 0.3}s`,
                 }}
               >
                 {badge}

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import * as initialStaticData from './data';
-import { SiteDatabase, Inquiry, Subscriber } from './db';
+import { SiteDatabase } from './db';
 
 type SafeSiteDatabase = Omit<SiteDatabase, 'admin'> & {
   admin?: { username: string };
@@ -17,6 +17,7 @@ interface DataContextType {
   updateItem: (collection: string, id: string | number, item: any) => Promise<boolean>;
   deleteItem: (collection: string, id: string | number) => Promise<boolean>;
   updateCompanySocials: (data: Partial<typeof initialStaticData.companySocials>) => Promise<boolean>;
+  updateHeroContent: (data: Partial<typeof initialStaticData.heroContent>) => Promise<boolean>;
   resetToDefaultSeed: () => Promise<boolean>;
 }
 
@@ -37,6 +38,7 @@ const fallbackInitialState: SafeSiteDatabase = {
   jobListings: initialStaticData.jobListings,
   benefits: initialStaticData.benefits,
   companySocials: initialStaticData.companySocials,
+  heroContent: initialStaticData.heroContent,
   inquiries: [],
   subscribers: [],
   updatedAt: new Date().toISOString(),
@@ -51,6 +53,7 @@ const DataContext = createContext<DataContextType>({
   updateItem: async () => false,
   deleteItem: async () => false,
   updateCompanySocials: async () => false,
+  updateHeroContent: async () => false,
   resetToDefaultSeed: async () => false,
 });
 
@@ -146,6 +149,22 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateHeroContent = async (singleData: Partial<typeof initialStaticData.heroContent>): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/admin/data', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collection: 'heroContent', singleData }),
+      });
+      if (!res.ok) throw new Error('Failed to update hero content');
+      await fetchData();
+      return true;
+    } catch (e: any) {
+      console.error(e);
+      return false;
+    }
+  };
+
   const resetToDefaultSeed = async (): Promise<boolean> => {
     try {
       const res = await fetch('/api/admin/data', {
@@ -173,6 +192,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateItem,
         deleteItem,
         updateCompanySocials,
+        updateHeroContent,
         resetToDefaultSeed,
       }}
     >

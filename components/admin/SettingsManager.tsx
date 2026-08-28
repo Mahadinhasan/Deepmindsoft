@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 import ConfirmModal from './ConfirmModal';
 
@@ -9,18 +9,49 @@ export default function SettingsManager() {
 
   const [toast, setToast] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // Socials / Contact form
+  // Socials / Contact form state
   const [companyForm, setCompanyForm] = useState({
     email: socials.email || 'contact@deepmindsoft.com',
+    careersEmail: socials.careersEmail || 'hr@deepmindsoft.com',
+    supportEmail: socials.supportEmail || 'support@deepmindsoft.com',
     phone: socials.phone || '+880 1700-000000',
+    whatsapp: socials.whatsapp || '+880 1700-000000',
     address: socials.address || 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+    officeHours: socials.officeHours || 'Sun–Thu: 9:00 AM – 6:00 PM (BST)',
     timezone: socials.timezone || 'Asia/Dhaka (UTC+6)',
     facebook: socials.facebook || 'https://facebook.com/deepmindsoft',
     instagram: socials.instagram || 'https://instagram.com/deepmindsoft',
+    linkedin: socials.linkedin || 'https://linkedin.com/company/deepmindsoft',
     github: socials.github || 'https://github.com/deepmindsoft',
+    twitter: socials.twitter || 'https://twitter.com/deepmindsoft',
     tiktok: socials.tiktok || 'https://tiktok.com/@deepmindsoft',
+    youtube: socials.youtube || 'https://youtube.com/@deepmindsoft',
   });
+
+  // Keep form in sync when backend data loads or updates
+  useEffect(() => {
+    if (data.companySocials) {
+      setCompanyForm({
+        email: data.companySocials.email || 'contact@deepmindsoft.com',
+        careersEmail: (data.companySocials as any).careersEmail || 'hr@deepmindsoft.com',
+        supportEmail: (data.companySocials as any).supportEmail || 'support@deepmindsoft.com',
+        phone: data.companySocials.phone || '+880 1700-000000',
+        whatsapp: (data.companySocials as any).whatsapp || '+880 1700-000000',
+        address: data.companySocials.address || 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+        officeHours: (data.companySocials as any).officeHours || 'Sun–Thu: 9:00 AM – 6:00 PM (BST)',
+        timezone: data.companySocials.timezone || 'Asia/Dhaka (UTC+6)',
+        facebook: data.companySocials.facebook || 'https://facebook.com/deepmindsoft',
+        instagram: data.companySocials.instagram || 'https://instagram.com/deepmindsoft',
+        linkedin: (data.companySocials as any).linkedin || 'https://linkedin.com/company/deepmindsoft',
+        github: data.companySocials.github || 'https://github.com/deepmindsoft',
+        twitter: (data.companySocials as any).twitter || 'https://twitter.com/deepmindsoft',
+        tiktok: data.companySocials.tiktok || 'https://tiktok.com/@deepmindsoft',
+        youtube: (data.companySocials as any).youtube || 'https://youtube.com/@deepmindsoft',
+      });
+    }
+  }, [data.companySocials]);
 
   // Password Change State
   const [passForm, setPassForm] = useState({
@@ -40,8 +71,14 @@ export default function SettingsManager() {
 
   const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSaving(true);
     const ok = await updateCompanySocials(companyForm);
-    if (ok) showToast('Company settings & social channels updated!');
+    setIsSaving(false);
+    if (ok) {
+      showToast('Contact info & channels updated and synced!');
+    } else {
+      showToast('Error saving contact info.');
+    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -110,60 +147,112 @@ export default function SettingsManager() {
 
       <div className="settings-grid">
         {/* Company & Social Information Card */}
-        <div className="settings-card">
+        <div className="settings-card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-header">
             <span className="card-icon">🏢</span>
             <div>
-              <h3 className="card-title">Company Info & Official Channels</h3>
-              <p className="card-subtitle">Publicly displayed across navbar, footer & contact section</p>
+              <h3 className="card-title">Company Contact Information & Channels</h3>
+              <p className="card-subtitle">
+                Updates are automatically reflected in real-time across the Contact section, Footer, and Navbar.
+              </p>
             </div>
           </div>
 
           <form onSubmit={handleSaveCompany} className="crud-form">
-            <div className="form-group">
-              <label>Official Email Address</label>
-              <input
-                type="email"
-                required
-                value={companyForm.email}
-                onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
-              />
+            <div className="form-section-title">📞 Direct Communication & Emails</div>
+            <div className="form-row-3">
+              <div className="form-group">
+                <label>Official Inquiries Email *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="contact@deepmindsoft.com"
+                  value={companyForm.email}
+                  onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>Careers / Recruitment Email</label>
+                <input
+                  type="email"
+                  placeholder="hr@deepmindsoft.com"
+                  value={companyForm.careersEmail}
+                  onChange={(e) => setCompanyForm({ ...companyForm, careersEmail: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>Customer Support Email</label>
+                <input
+                  type="email"
+                  placeholder="support@deepmindsoft.com"
+                  value={companyForm.supportEmail}
+                  onChange={(e) => setCompanyForm({ ...companyForm, supportEmail: e.target.value })}
+                />
+              </div>
             </div>
 
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Hotline / Phone Number *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="+880 1700-000000"
+                  value={companyForm.phone}
+                  onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>WhatsApp Number / Link</label>
+                <input
+                  type="text"
+                  placeholder="+880 1700-000000 or https://wa.me/..."
+                  value={companyForm.whatsapp}
+                  onChange={(e) => setCompanyForm({ ...companyForm, whatsapp: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="form-section-title" style={{ marginTop: '0.75rem' }}>📍 Headquarters & Operating Schedule</div>
             <div className="form-group">
-              <label>Hotline / Support Phone Number</label>
+              <label>Office Address *</label>
               <input
                 type="text"
                 required
-                value={companyForm.phone}
-                onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Office Address</label>
-              <input
-                type="text"
-                required
+                placeholder="House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh"
                 value={companyForm.address}
                 onChange={(e) => setCompanyForm({ ...companyForm, address: e.target.value })}
               />
             </div>
 
-            <div className="form-group">
-              <label>HQ Time Zone</label>
-              <input
-                type="text"
-                value={companyForm.timezone}
-                onChange={(e) => setCompanyForm({ ...companyForm, timezone: e.target.value })}
-              />
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Operating Hours</label>
+                <input
+                  type="text"
+                  placeholder="Sun–Thu: 9:00 AM – 6:00 PM (BST)"
+                  value={companyForm.officeHours}
+                  onChange={(e) => setCompanyForm({ ...companyForm, officeHours: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>HQ Timezone</label>
+                <input
+                  type="text"
+                  placeholder="Asia/Dhaka (UTC+6)"
+                  value={companyForm.timezone}
+                  onChange={(e) => setCompanyForm({ ...companyForm, timezone: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div className="form-row-2">
+            <div className="form-section-title" style={{ marginTop: '0.75rem' }}>🌐 Social Media & Professional Channels</div>
+            <div className="form-row-3">
               <div className="form-group">
                 <label>Facebook Page</label>
                 <input
                   type="text"
+                  placeholder="https://facebook.com/..."
                   value={companyForm.facebook}
                   onChange={(e) => setCompanyForm({ ...companyForm, facebook: e.target.value })}
                 />
@@ -172,34 +261,74 @@ export default function SettingsManager() {
                 <label>Instagram</label>
                 <input
                   type="text"
+                  placeholder="https://instagram.com/..."
                   value={companyForm.instagram}
                   onChange={(e) => setCompanyForm({ ...companyForm, instagram: e.target.value })}
                 />
               </div>
+              <div className="form-group">
+                <label>LinkedIn Page</label>
+                <input
+                  type="text"
+                  placeholder="https://linkedin.com/company/..."
+                  value={companyForm.linkedin}
+                  onChange={(e) => setCompanyForm({ ...companyForm, linkedin: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div className="form-row-2">
+            <div className="form-row-4">
               <div className="form-group">
                 <label>GitHub Organization</label>
                 <input
                   type="text"
+                  placeholder="https://github.com/..."
                   value={companyForm.github}
                   onChange={(e) => setCompanyForm({ ...companyForm, github: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>Twitter / X</label>
+                <input
+                  type="text"
+                  placeholder="https://twitter.com/..."
+                  value={companyForm.twitter}
+                  onChange={(e) => setCompanyForm({ ...companyForm, twitter: e.target.value })}
                 />
               </div>
               <div className="form-group">
                 <label>TikTok Profile</label>
                 <input
                   type="text"
+                  placeholder="https://tiktok.com/@..."
                   value={companyForm.tiktok}
                   onChange={(e) => setCompanyForm({ ...companyForm, tiktok: e.target.value })}
                 />
               </div>
+              <div className="form-group">
+                <label>YouTube Channel</label>
+                <input
+                  type="text"
+                  placeholder="https://youtube.com/@..."
+                  value={companyForm.youtube}
+                  onChange={(e) => setCompanyForm({ ...companyForm, youtube: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="contact-preview-box">
+              <span className="preview-label">Live Public Preview:</span>
+              <div className="preview-content">
+                <span>📍 {companyForm.address}</span>
+                <span>📞 {companyForm.phone}</span>
+                <span>✉️ {companyForm.email}</span>
+                <span>🕒 {companyForm.officeHours} ({companyForm.timezone})</span>
+              </div>
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-admin">
-                Save Company Info
+              <button type="submit" className="btn-primary-admin" disabled={isSaving}>
+                {isSaving ? 'Saving Changes...' : '💾 Save Contact Information & Channels'}
               </button>
             </div>
           </form>
@@ -325,7 +454,7 @@ export default function SettingsManager() {
                   const d = await res.json();
                   if (d.success) showToast('Synced to Supabase Cloud!');
                   else showToast(d.message || 'Supabase sync triggered');
-                } catch (e) {
+                } catch {
                   showToast('Sync initiated');
                 }
               }}
@@ -430,6 +559,47 @@ export default function SettingsManager() {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 1rem;
+        }
+        .form-row-3 {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 1rem;
+        }
+        .form-row-4 {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr 1fr;
+          gap: 0.75rem;
+        }
+        .form-section-title {
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: #00d4ff;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          padding-bottom: 0.4rem;
+          margin-bottom: 0.25rem;
+        }
+        .contact-preview-box {
+          background: rgba(0, 212, 255, 0.05);
+          border: 1px solid rgba(0, 212, 255, 0.2);
+          border-radius: 10px;
+          padding: 1rem 1.25rem;
+          margin-top: 0.5rem;
+        }
+        .preview-label {
+          font-size: 0.72rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          color: #00d4ff;
+          display: block;
+          margin-bottom: 0.35rem;
+        }
+        .preview-content {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          font-size: 0.82rem;
+          color: #cbd5e1;
         }
         .form-group {
           display: flex;

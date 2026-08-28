@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface AdminLoginProps {
   onSuccess: () => void;
@@ -138,9 +139,9 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
 
 
         <div className="admin-login-footer">
-          <a href="/" className="back-link">
+          <Link href="/" className="back-link">
             ← Return to Deepmind Soft Live Site
-          </a>
+          </Link>
         </div>
       </div>
 

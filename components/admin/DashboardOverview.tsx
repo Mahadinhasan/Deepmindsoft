@@ -158,6 +158,9 @@ export default function DashboardOverview({ onNavigate }: DashboardOverviewProps
           <h3 className="section-heading">⚡ Quick Actions</h3>
           <p className="section-desc">Create or publish content instantly with 1-click shortcuts</p>
           <div className="quick-actions-grid">
+            <button className="quick-btn" onClick={() => onNavigate('hero')}>
+              <span>✨</span> Edit Hero Banner
+            </button>
             <button className="quick-btn" onClick={() => onNavigate('services')}>
               <span>💻</span> Add New Service
             </button>
@@ -169,9 +172,6 @@ export default function DashboardOverview({ onNavigate }: DashboardOverviewProps
             </button>
             <button className="quick-btn" onClick={() => onNavigate('blog')}>
               <span>✍️</span> Publish Article
-            </button>
-            <button className="quick-btn" onClick={() => onNavigate('careers')}>
-              <span>💼</span> Post Job Opening
             </button>
             <button className="quick-btn" onClick={() => onNavigate('inquiries')}>
               <span>📨</span> Check Inquiries Inbox

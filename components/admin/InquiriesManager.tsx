@@ -165,12 +165,14 @@ export default function InquiriesManager() {
                     </td>
                     <td>
                       <span className="date-cell">
-                        {new Date(inq.createdAt || Date.now()).toLocaleDateString(undefined, {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {inq.createdAt
+                          ? new Date(inq.createdAt).toLocaleDateString(undefined, {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : 'Recent'}
                       </span>
                     </td>
                     <td>
@@ -245,11 +247,13 @@ export default function InquiriesManager() {
                     </td>
                     <td>
                       <span className="date-cell">
-                        {new Date(sub.subscribedAt || Date.now()).toLocaleDateString(undefined, {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {sub.subscribedAt
+                          ? new Date(sub.subscribedAt).toLocaleDateString(undefined, {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })
+                          : 'Recent'}
                       </span>
                     </td>
                     <td style={{ textAlign: 'right' }}>

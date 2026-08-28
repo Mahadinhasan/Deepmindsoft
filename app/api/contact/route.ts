@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readDatabase, writeDatabase, Inquiry } from '@/lib/db';
+import { supabaseAdmin } from '@/lib/supabase';
 
 export async function POST(request: Request) {
   try {
@@ -30,6 +31,26 @@ export async function POST(request: Request) {
 
     db.inquiries.unshift(newInquiry);
     writeDatabase(db);
+
+    // Also replicate directly to Supabase cloud inquiries table
+    (async () => {
+      try {
+        await supabaseAdmin.from('inquiries').insert({
+          id: newInquiry.id,
+          name: newInquiry.name,
+          email: newInquiry.email,
+          phone: newInquiry.phone || '',
+          company: newInquiry.company || '',
+          service: newInquiry.service || '',
+          budget: newInquiry.budget || '',
+          message: newInquiry.message,
+          status: newInquiry.status,
+          created_at: newInquiry.createdAt,
+        });
+      } catch {
+        // Silently continue if table not yet migrated
+      }
+    })();
 
     return NextResponse.json({
       success: true,

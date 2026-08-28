@@ -11,7 +11,7 @@ export default function TeamSection() {
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
           <div className="section-badge" style={{ display: 'inline-flex' }}>Leadership & Engineering</div>
           <h2 className="section-title">
-            Meet the Minds Behind <span className="gradient-text">NexusTech</span>
+            Meet the Minds Behind <span className="gradient-text">deepmind soft</span>
           </h2>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
             A passionate team of domain veterans, distributed systems architects, and creative technologists committed to engineering excellence.

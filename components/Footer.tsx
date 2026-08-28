@@ -23,12 +23,16 @@ export default function Footer() {
   };
 
   const socials = [
-    { name: 'Facebook', url: companySocials.facebook, icon: 'f' },
-    { name: 'Instagram', url: companySocials.instagram, icon: '📸' },
-    { name: 'GitHub', url: companySocials.github, icon: 'gh' },
-    { name: 'TikTok', url: companySocials.tiktok, icon: '🎵' },
-    { name: 'Email', url: `mailto:${companySocials.email}`, icon: '✉️' },
-  ];
+    companySocials.facebook ? { name: 'Facebook', url: companySocials.facebook, icon: 'f' } : null,
+    companySocials.instagram ? { name: 'Instagram', url: companySocials.instagram, icon: '📸' } : null,
+    (companySocials as any).linkedin ? { name: 'LinkedIn', url: (companySocials as any).linkedin, icon: 'in' } : null,
+    companySocials.github ? { name: 'GitHub', url: companySocials.github, icon: 'gh' } : null,
+    (companySocials as any).twitter ? { name: 'X / Twitter', url: (companySocials as any).twitter, icon: '𝕏' } : null,
+    companySocials.tiktok ? { name: 'TikTok', url: companySocials.tiktok, icon: '🎵' } : null,
+    (companySocials as any).youtube ? { name: 'YouTube', url: (companySocials as any).youtube, icon: '▶' } : null,
+    (companySocials as any).whatsapp ? { name: 'WhatsApp', url: (companySocials as any).whatsapp.startsWith('http') ? (companySocials as any).whatsapp : `https://wa.me/${(companySocials as any).whatsapp.replace(/[^0-9]/g, '')}`, icon: '💬' } : null,
+    companySocials.email ? { name: 'Email', url: `mailto:${companySocials.email}`, icon: '✉️' } : null,
+  ].filter(Boolean) as Array<{ name: string; url: string; icon: string }>;
 
   return (
     <footer className="footer">
@@ -66,6 +70,10 @@ export default function Footer() {
               <div className="footer__meta-item">
                 <span className="meta-icon">🕒</span>
                 <span>Time Zone: {companySocials.timezone || 'UTC +6 (Asia/Dhaka)'}</span>
+              </div>
+              <div className="footer__meta-item">
+                <span className="meta-icon">📞</span>
+                <span>{companySocials.phone || '+880 1700-000000'}</span>
               </div>
               <div className="footer__meta-item">
                 <span className="meta-icon">✉️</span>

@@ -36,7 +36,6 @@ export async function POST(request: Request) {
       }
 
       // Verify current password
-      const storedSalt = db.admin.salt || 'legacy_salt';
       let isValidCurrent = false;
 
       if (db.admin.salt) {
@@ -178,7 +177,7 @@ export async function GET(request: Request) {
       adminUsername: db.admin.username,
       role: 'Super Admin',
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ authenticated: false, error: 'Internal server error' }, { status: 500 });
   }
 }

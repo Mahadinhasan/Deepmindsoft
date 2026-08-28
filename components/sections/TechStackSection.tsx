@@ -1,7 +1,10 @@
 'use client';
-import { techCategories, techMarquee } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
+import { techMarquee } from '@/lib/data';
 
 export default function TechStackSection() {
+  const { data } = useSiteData();
+  const techCategories = data.techCategories || [];
   const doubled = [...techMarquee, ...techMarquee];
 
   return (

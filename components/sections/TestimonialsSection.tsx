@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 
 export default function TestimonialsSection() {
@@ -8,17 +8,17 @@ export default function TestimonialsSection() {
   const [active, setActive] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const startAuto = () => {
+  const startAuto = useCallback(() => {
     if (testimonials.length === 0) return;
     intervalRef.current = setInterval(() => {
       setActive((prev) => (prev + 1) % testimonials.length);
     }, 5000);
-  };
+  }, [testimonials.length]);
 
   useEffect(() => {
     startAuto();
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [testimonials.length]);
+  }, [startAuto]);
 
 
   const handleSelect = (i: number) => {
@@ -40,7 +40,7 @@ export default function TestimonialsSection() {
             <span className="gradient-text">Say About Us</span>
           </h2>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Don't take our word for it. Here's what 200+ clients across 32 countries say about working with NexusTech.
+            Don&apos;t take our word for it. Here&apos;s what 200+ clients across 32 countries say about working with deepmind soft.
           </p>
         </div>
 

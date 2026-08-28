@@ -396,21 +396,21 @@
   "portfolioItems": [
     {
       "id": 1,
-      "title": "CarePoint Healthcare ERP",
+      "title": "Healthcare ERP",
       "category": "ERP",
       "description": "Hospital and patient management system for multi-branch diagnostic centers in Dhaka.",
       "tags": [
         "Healthcare",
         "ERP",
-        "React"
+        "Odoo"
       ],
       "color": "#6C63FF"
     },
     {
       "id": 2,
-      "title": "ApexFin CRM",
+      "title": "IBCCL CRM",
       "category": "CRM",
-      "description": "Financial advisory and client relationship platform managing 15,000+ active portfolios.",
+      "description": "Financial advisory and client relationship platform managing 150+ active portfolios.",
       "tags": [
         "Finance",
         "CRM",
@@ -420,7 +420,7 @@
     },
     {
       "id": 3,
-      "title": "DeshiBazar Marketplace",
+      "title": "E_Shop",
       "category": "E-commerce",
       "description": "Multi-vendor grocery and lifestyle app with live delivery dispatch and bKash instant checkout.",
       "tags": [
@@ -432,27 +432,28 @@
     },
     {
       "id": 4,
-      "title": "SkillUp Academy LMS",
+      "title": "API Health Monitoring",
       "category": "SaaS",
       "description": "Next-gen e-learning platform serving over 80,000 students across Bangladesh.",
       "tags": [
         "EdTech",
         "SaaS",
-        "Next.js"
+        "Next.js",
+        "Python"
       ],
       "color": "#F59E0B"
     },
     {
       "id": 5,
-      "title": "Alokito Foundation NGO",
+      "title": "HopeHub",
       "category": "NGO",
       "description": "Grant management and donor tracking platform with transparent fund allocation dashboards.",
       "tags": [
         "NGO",
-        "CRM",
-        "Laravel"
+        "Odoo",
+        "Python"
       ],
-      "color": "#EF4444"
+      "color": "#0eaf79"
     },
     {
       "id": 6,
@@ -465,42 +466,6 @@
         "Flutter"
       ],
       "color": "#8B5CF6"
-    },
-    {
-      "id": 7,
-      "title": "UrbanHoldings ERP",
-      "category": "ERP",
-      "description": "Real estate and construction management suite managing 45+ ongoing high-rise projects.",
-      "tags": [
-        "Real Estate",
-        "ERP",
-        "Next.js"
-      ],
-      "color": "#EC4899"
-    },
-    {
-      "id": 8,
-      "title": "StyleHub E-Store",
-      "category": "E-commerce",
-      "description": "Headless fashion storefront with AI recommendations driving 42% revenue increase.",
-      "tags": [
-        "Retail",
-        "E-commerce",
-        "AI"
-      ],
-      "color": "#14B8A6"
-    },
-    {
-      "id": 9,
-      "title": "CloudOps SaaS Portal",
-      "category": "SaaS",
-      "description": "Automated server deployment and monitoring toolkit used by 250+ dev teams.",
-      "tags": [
-        "DevOps",
-        "SaaS",
-        "Python"
-      ],
-      "color": "#F97316"
     }
   ],
   "portfolioCategories": [
@@ -565,7 +530,7 @@
   "supportPlans": [
     {
       "name": "Basic Support",
-      "monthlyPrice": 35000,
+      "monthlyPrice": 30000,
       "annualPrice": 29000,
       "currency": "৳",
       "description": "Essential maintenance for small business websites and apps.",
@@ -582,7 +547,7 @@
         "Priority escalation",
         "Custom feature development"
       ],
-      "highlight": false
+      "highlight": true
     },
     {
       "name": "Pro Support",
@@ -785,68 +750,8 @@
       "id": 1,
       "name": "Mehedi Hasan",
       "role": "Founder & Chief Executive Officer",
-      "bio": "Tech visionary with 12+ years directing enterprise software architecture and digital transformation at deepmind soft.",
+      "bio": "Tech visionary with 2+ years directing enterprise software architecture and digital transformation at deepmind soft.",
       "initials": "MH",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 2,
-      "name": "Tanvir Ahmed",
-      "role": "Chief Technology Officer",
-      "bio": "Ex-lead architect specializing in distributed microservices, cloud security, and ultra-high-throughput systems.",
-      "initials": "TA",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 3,
-      "name": "Sabbir Hossain",
-      "role": "Head of Mobile Engineering",
-      "bio": "Flutter & iOS specialist with 5M+ app downloads under his belt across South Asia and global markets.",
-      "initials": "SH",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 4,
-      "name": "Fatema Tuz Zohra",
-      "role": "Head of Product Design (UI/UX)",
-      "bio": "Design strategist crafting intuitive user experiences, accessibility, and high-conversion enterprise interfaces.",
-      "initials": "FZ",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 5,
-      "name": "Shakil Rahman",
-      "role": "Lead DevOps & Cloud Engineer",
-      "bio": "AWS & Kubernetes certified engineer keeping client platforms resilient with 99.99% uptime guarantees.",
-      "initials": "SR",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 6,
-      "name": "Nasimul Haque",
-      "role": "Principal Full-Stack Engineer",
-      "bio": "Next.js, TypeScript, and Node.js expert specializing in rapid full-stack architecture and real-time sockets.",
-      "initials": "NH",
-      "linkedin": "#",
-      "twitter": "#",
-      "github": "#"
-    },
-    {
-      "id": 7,
-      "name": "Sadia Islam",
-      "role": "Head of QA & Quality Assurance",
-      "bio": "ISTQB-certified lead overseeing automated end-to-end regression suites and zero-defect deployments.",
-      "initials": "SI",
       "linkedin": "#",
       "twitter": "#",
       "github": "#"
@@ -1000,9 +905,16 @@
     "github": "https://github.com/deepmindsoft",
     "tiktok": "https://tiktok.com/@deepmindsoft",
     "email": "contact@deepmindsoft.com",
-    "phone": "+880 1700-000000",
-    "address": "House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh",
-    "timezone": "Asia/Dhaka (UTC+6)"
+    "phone": "01889329301",
+    "address": "House 465, Road 07, Avenue, Mirpur DOHS, Dhaka 1216, Bangladesh",
+    "timezone": "Asia/Dhaka (UTC+6)",
+    "careersEmail": "hr@deepmindsoft.com",
+    "supportEmail": "support@deepmindsoft.com",
+    "whatsapp": "01889329301",
+    "officeHours": "Sun–Thu: 10:00 AM – 6:00 PM (BST)",
+    "linkedin": "https://linkedin.com/company/deepmindsoft",
+    "twitter": "https://twitter.com/deepmindsoft",
+    "youtube": "https://youtube.com/@deepmindsoft"
   },
   "inquiries": [
     {
@@ -1047,5 +959,69 @@
     "passwordHash": "be9eeb2dd5fdfb37f353c80d3cbac214cbb9fd98fc58fa1af9695b9a7404433381f75b6510e170983f93d1772e942d6bdfe2f512e266eb1f37b239cd4209ed4d",
     "salt": "bf2b36f8c1fe5a8dc8c5c157e7624cf7"
   },
-  "updatedAt": "2026-08-27T11:21:33.981Z"
+  "updatedAt": "2026-08-28T04:54:50.828Z",
+  "heroContent": {
+    "badge": "🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust",
+    "titleMain": "Enterprise Software",
+    "titleGradient": "By Deepmind soft",
+    "subtitle": "Deepmind soft delivers mission-critical custom software, ERP, CRM, SaaS platforms, and mobile apps that empower leading businesses in Bangladesh and worldwide.",
+    "primaryCtaText": "Start Your Project (BDT)",
+    "primaryCtaLink": "#contact",
+    "secondaryCtaText": "View Our Work",
+    "secondaryCtaLink": "#portfolio",
+    "stats": [
+      {
+        "num": "20+",
+        "label": "Projects Done"
+      },
+      {
+        "num": "20+",
+        "label": "Happy Clients"
+      },
+      {
+        "num": "98%",
+        "label": "Satisfaction"
+      },
+      {
+        "num": "2+",
+        "label": "Years Experience"
+      }
+    ],
+    "techBadges": [
+      "Next.js",
+      "React",
+      "Node.js",
+      "Flutter",
+      "AWS",
+      "Python",
+      "PostgreSQL",
+      "bKash API"
+    ],
+    "mockup": {
+      "title": "Deepmind soft — Enterprise ERP (BDT)",
+      "kpis": [
+        {
+          "label": "Monthly Revenue",
+          "val": "1Lake",
+          "change": "+18%"
+        },
+        {
+          "label": "Active Projects",
+          "val": "10+",
+          "change": "+12%"
+        },
+        {
+          "label": "Engineers",
+          "val": "10+",
+          "change": "+25%"
+        }
+      ],
+      "showcaseProjects": [
+        "CarePoint Healthcare ERP",
+        "ApexFin CRM",
+        "DeshiBazar App",
+        "SkillUp LMS"
+      ]
+    }
+  }
 }

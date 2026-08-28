@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getInitialSeedData, SiteDatabase } from '@/lib/db';
+import { readDatabase, readDatabaseAsync, writeDatabase, getInitialSeedData, SiteDatabase } from '@/lib/db';
 import { isAuthorizedAdmin } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const collection = searchParams.get('collection') as keyof SiteDatabase | null;
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
     if (collection && db[collection] !== undefined) {
       return NextResponse.json({ success: true, data: db[collection] });
@@ -75,11 +75,17 @@ export async function PUT(request: Request) {
 
     const db = readDatabase();
 
-    // Handle single object update (e.g., companySocials)
+    // Handle single object update (e.g., companySocials, heroContent)
     if (collection === 'companySocials' && singleData) {
       db.companySocials = { ...db.companySocials, ...singleData };
       writeDatabase(db);
       return NextResponse.json({ success: true, data: db.companySocials });
+    }
+
+    if (collection === 'heroContent' && singleData) {
+      db.heroContent = { ...db.heroContent, ...singleData };
+      writeDatabase(db);
+      return NextResponse.json({ success: true, data: db.heroContent });
     }
 
     if (!collection || !id || !item) {
@@ -91,7 +97,15 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: `Collection '${collection}' is not an array` }, { status: 400 });
     }
 
-    const index = (target as any[]).findIndex((x) => String(x.id) === String(id) || String(x.name) === String(id) || String(x.step) === String(id));
+    const index = (target as any[]).findIndex(
+      (x) =>
+        String(x.id) === String(id) ||
+        String(x.name) === String(id) ||
+        String(x.step) === String(id) ||
+        String(x.q) === String(id) ||
+        String(x.title) === String(id) ||
+        String(x.email) === String(id)
+    );
     if (index === -1) {
       return NextResponse.json({ error: `Item with id '${id}' not found in '${collection}'` }, { status: 404 });
     }
@@ -129,7 +143,15 @@ export async function DELETE(request: Request) {
     }
 
     const initialLength = (target as any[]).length;
-    (db[collection] as any[]) = (target as any[]).filter((x) => String(x.id) !== String(id) && String(x.name) !== String(id) && String(x.step) !== String(id));
+    (db[collection] as any[]) = (target as any[]).filter(
+      (x) =>
+        String(x.id) !== String(id) &&
+        String(x.name) !== String(id) &&
+        String(x.step) !== String(id) &&
+        String(x.q) !== String(id) &&
+        String(x.title) !== String(id) &&
+        String(x.email) !== String(id)
+    );
 
     if ((db[collection] as any[]).length === initialLength) {
       return NextResponse.json({ error: `Item with id '${id}' not found` }, { status: 404 });

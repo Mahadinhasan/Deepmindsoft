@@ -1,7 +1,9 @@
 'use client';
-import { industries } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function IndustriesSection() {
+  const { data } = useSiteData();
+  const industries = data.industries || [];
   return (
     <section id="industries" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
       <div className="ind__glow" />

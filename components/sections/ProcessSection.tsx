@@ -1,5 +1,5 @@
 'use client';
-import { processSteps } from '@/lib/data';
+import { useSiteData } from '@/lib/DataContext';
 
 const iconMap: Record<string, string> = {
   Search: '🔍', BarChart3: '📊', Palette: '🎨', Code2: '💻',
@@ -7,6 +7,8 @@ const iconMap: Record<string, string> = {
 };
 
 export default function ProcessSection() {
+  const { data } = useSiteData();
+  const processSteps = data.processSteps || [];
   return (
     <section id="process" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
       <div className="process__glow-left" />

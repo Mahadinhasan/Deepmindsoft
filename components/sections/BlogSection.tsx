@@ -12,7 +12,7 @@ export default function BlogSection() {
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
           <div className="section-badge" style={{ display: 'inline-flex' }}>Insights & Expertise</div>
           <h2 className="section-title">
-            From the <span className="gradient-text">NexusTech Blog</span>
+            From the <span className="gradient-text">deepmind soft Blog</span>
           </h2>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
             Practical guides, industry insights, and technical deep-dives from our engineering and product leaders.

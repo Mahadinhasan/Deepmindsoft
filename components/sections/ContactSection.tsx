@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 
 export default function ContactSection() {
-  const { data } = useSiteData();
+  const { data, refreshData } = useSiteData();
   const companySocials = data.companySocials || {
     facebook: 'https://facebook.com/deepmindsoft',
     instagram: 'https://instagram.com/deepmindsoft',
@@ -31,11 +31,14 @@ export default function ContactSection() {
     e.preventDefault();
     setLoading(true);
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
+      if (res.ok) {
+        await refreshData();
+      }
     } catch (err) {
       console.error('Inquiry submission error:', err);
     } finally {
@@ -46,12 +49,16 @@ export default function ContactSection() {
 
 
   const socials = [
-    { name: 'Facebook', url: companySocials.facebook, label: 'fb/deepmindsoft' },
-    { name: 'Instagram', url: companySocials.instagram, label: '@deepmindsoft' },
-    { name: 'GitHub', url: companySocials.github, label: 'github/deepmindsoft' },
-    { name: 'TikTok', url: companySocials.tiktok, label: '@deepmindsoft' },
-    { name: 'Email', url: `mailto:${companySocials.email}`, label: companySocials.email },
-  ];
+    companySocials.facebook ? { name: 'Facebook', url: companySocials.facebook, label: 'fb/deepmindsoft', icon: '🌐' } : null,
+    companySocials.instagram ? { name: 'Instagram', url: companySocials.instagram, label: '@deepmindsoft', icon: '📸' } : null,
+    (companySocials as any).linkedin ? { name: 'LinkedIn', url: (companySocials as any).linkedin, label: 'deepmind-soft', icon: '💼' } : null,
+    companySocials.github ? { name: 'GitHub', url: companySocials.github, label: 'github/deepmindsoft', icon: '💻' } : null,
+    (companySocials as any).twitter ? { name: 'X / Twitter', url: (companySocials as any).twitter, label: '@deepmindsoft', icon: '🐦' } : null,
+    companySocials.tiktok ? { name: 'TikTok', url: companySocials.tiktok, label: '@deepmindsoft', icon: '🎵' } : null,
+    (companySocials as any).youtube ? { name: 'YouTube', url: (companySocials as any).youtube, label: '@deepmindsoft', icon: '▶️' } : null,
+    (companySocials as any).whatsapp ? { name: 'WhatsApp', url: (companySocials as any).whatsapp.startsWith('http') ? (companySocials as any).whatsapp : `https://wa.me/${(companySocials as any).whatsapp.replace(/[^0-9]/g, '')}`, label: (companySocials as any).whatsapp, icon: '💬' } : null,
+    companySocials.email ? { name: 'Email', url: `mailto:${companySocials.email}`, label: companySocials.email, icon: '✉️' } : null,
+  ].filter(Boolean) as Array<{ name: string; url: string; label: string; icon: string }>;
 
   return (
     <section id="contact" className="section-padding" style={{ background: 'var(--color-bg)', position: 'relative' }}>
@@ -62,7 +69,7 @@ export default function ContactSection() {
             Let's Build Something <span className="gradient-text">Great Together</span>
           </h2>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Get in touch with deepmind soft engineers in Dhaka, Bangladesh (UTC+6). We respond to all project inquiries within 24 business hours.
+            Get in touch with deepmind soft engineers in Dhaka, Bangladesh. We respond to all project inquiries within 24 business hours.
           </p>
         </div>
 
@@ -73,12 +80,11 @@ export default function ContactSection() {
               <div className="contact-card glass-card">
                 <span className="contact-card__icon">📍</span>
                 <div>
-                  <h4 className="contact-card__title">Headquarters (Asia/Bangladesh)</h4>
+                  <h4 className="contact-card__title">Headquarters Office</h4>
                   <p className="contact-card__text">
-                    House 24, Road 11, Block D, Banani<br />
-                    Dhaka 1213, Bangladesh
+                    {companySocials.address || 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh'}
                   </p>
-                  <span className="contact-card__badge">Time Zone: UTC +6 (BST)</span>
+                  <span className="contact-card__badge">Time Zone: {companySocials.timezone || 'UTC +6 (BST)'}</span>
                 </div>
               </div>
 
@@ -87,8 +93,14 @@ export default function ContactSection() {
                 <div>
                   <h4 className="contact-card__title">Direct Emails</h4>
                   <p className="contact-card__text">
-                    <strong>General:</strong> {companySocials.email}<br />
-                    <strong>Careers:</strong> hr@deepmindsoft.com
+                    <strong>Inquiries:</strong> <a href={`mailto:${companySocials.email}`} style={{ color: '#00d4ff' }}>{companySocials.email}</a><br />
+                    <strong>Careers:</strong> <a href={`mailto:${(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}`} style={{ color: '#cbd5e1' }}>{(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}</a>
+                    {(companySocials as any).supportEmail && (
+                      <>
+                        <br />
+                        <strong>Support:</strong> <a href={`mailto:${(companySocials as any).supportEmail}`} style={{ color: '#cbd5e1' }}>{(companySocials as any).supportEmail}</a>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -98,8 +110,13 @@ export default function ContactSection() {
                 <div>
                   <h4 className="contact-card__title">Phone & WhatsApp Support</h4>
                   <p className="contact-card__text">
-                    +880 1700-000000 (Hotline)<br />
-                    Sun–Thu: 9:00 AM – 6:00 PM (UTC+6)
+                    <strong>Hotline:</strong> {companySocials.phone || '+880 1700-000000'}<br />
+                    {(companySocials as any).whatsapp && (
+                      <>
+                        <strong>WhatsApp:</strong> {(companySocials as any).whatsapp}<br />
+                      </>
+                    )}
+                    <strong>Hours:</strong> {(companySocials as any).officeHours || 'Sun–Thu: 9:00 AM – 6:00 PM (BST)'}
                   </p>
                 </div>
               </div>
@@ -107,7 +124,7 @@ export default function ContactSection() {
 
             {/* Social Media Grid */}
             <div className="glass-card contact__socials-box">
-              <h4 className="socials-box__title">Official Social Channels</h4>
+              <h4 className="socials-box__title">Official Communication Channels</h4>
               <div className="socials-box__grid">
                 {socials.map((s) => (
                   <a
@@ -117,13 +134,7 @@ export default function ContactSection() {
                     rel="noopener noreferrer"
                     className="social-pill"
                   >
-                    <span className="social-pill__icon">
-                      {s.name === 'Facebook' && '🌐'}
-                      {s.name === 'Instagram' && '📸'}
-                      {s.name === 'GitHub' && '💻'}
-                      {s.name === 'TikTok' && '🎵'}
-                      {s.name === 'Email' && '✉️'}
-                    </span>
+                    <span className="social-pill__icon">{s.icon}</span>
                     <div className="social-pill__info">
                       <span className="social-pill__name">{s.name}</span>
                       <span className="social-pill__handle">{s.label}</span>
