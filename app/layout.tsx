@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   description:
     "Deepmind soft is a premier software development company in Dhaka, Bangladesh (Asia/Dhaka, UTC+6). We build enterprise custom software, ERP, CRM, SaaS, mobile apps, and e-commerce platforms. 200+ projects delivered.",
   keywords: "deepmind soft, software company bangladesh, custom software dhaka, ERP development bangladesh, CRM development, SaaS, flutter app development, nextjs development, Technology You Can Trust",
+  icons: {
+    icon: [
+      { url: "/logo.png", type: "image/png" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "Deepmind soft | Technology You Can Trust",
     description: "Enterprise custom software development, ERP, CRM, and cloud platforms from Dhaka, Bangladesh.",
@@ -31,6 +39,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/logo.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/logo.png" />
+      </head>
       <body>
         <DataProvider>{children}</DataProvider>
       </body>

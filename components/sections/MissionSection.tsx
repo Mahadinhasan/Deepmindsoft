@@ -25,7 +25,7 @@ export default function MissionSection() {
         {/* Mission & Vision */}
         <div className="mission__cards">
           <div className="mission__card glass-card mission__card--primary">
-            <div className="mission__card-icon">🚀</div>
+            <div className="mission__card-icon">⚡</div>
             <h3 className="mission__card-label">Our Mission</h3>
             <p className="mission__card-text">
               To empower businesses of every size with custom software that solves real problems, scales with growth, and delivers measurable ROI — without compromise on quality, security, or timeline.
