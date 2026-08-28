@@ -19,20 +19,32 @@ export default function TeamSection() {
         </div>
 
         <div className="team__grid">
-          {teamMembers.map((member) => (
+          {teamMembers.map((member: any) => (
             <div key={member.id} className="team-card glass-card">
               <div className="team-card__top">
                 <div className="team-card__avatar">
-                  <span>{member.initials}</span>
+                  <span>{member.initials || 'DM'}</span>
                 </div>
                 <div className="team-card__socials">
-                  <a href={member.linkedin} className="team-social" aria-label={`${member.name} LinkedIn`}>in</a>
-                  <a href={member.twitter} className="team-social" aria-label={`${member.name} Twitter`}>𝕏</a>
-                  <a href={member.github} className="team-social" aria-label={`${member.name} GitHub`}>gh</a>
+                  {member.email && (
+                    <a href={`mailto:${member.email}`} className="team-social" aria-label={`${member.name} Email`}>✉️</a>
+                  )}
+                  {member.linkedin && member.linkedin !== '#' && (
+                    <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="team-social" aria-label={`${member.name} LinkedIn`}>in</a>
+                  )}
+                  {member.twitter && member.twitter !== '#' && (
+                    <a href={member.twitter} target="_blank" rel="noopener noreferrer" className="team-social" aria-label={`${member.name} Twitter`}>𝕏</a>
+                  )}
+                  {member.github && member.github !== '#' && (
+                    <a href={member.github} target="_blank" rel="noopener noreferrer" className="team-social" aria-label={`${member.name} GitHub`}>gh</a>
+                  )}
                 </div>
               </div>
 
               <div className="team-card__info">
+                {member.department && (
+                  <span className="team-card__dept">{member.department}</span>
+                )}
                 <h3 className="team-card__name">{member.name}</h3>
                 <span className="team-card__role">{member.role}</span>
                 <p className="team-card__bio">{member.bio}</p>
@@ -101,6 +113,15 @@ export default function TeamSection() {
           background: rgba(108, 99, 255, 0.2);
           color: #8B83FF;
           border-color: rgba(108, 99, 255, 0.4);
+        }
+        .team-card__dept {
+          display: inline-block;
+          font-size: 0.68rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #6C63FF;
+          margin-bottom: 0.35rem;
         }
         .team-card__name {
           font-size: 1.15rem;

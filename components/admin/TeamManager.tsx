@@ -4,11 +4,22 @@ import { useSiteData } from '@/lib/DataContext';
 import Modal from './Modal';
 import ConfirmModal from './ConfirmModal';
 
+const DEPARTMENTS = [
+  'Executive Leadership',
+  'Engineering',
+  'Mobile Team',
+  'Design Studio',
+  'DevOps & Cloud',
+  'AI & Data',
+  'QA & Testing',
+];
+
 export default function TeamManager() {
   const { data, addItem, updateItem, deleteItem } = useSiteData();
   const team = data.teamMembers || [];
 
   const [search, setSearch] = useState('');
+  const [selectedDept, setSelectedDept] = useState('All');
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any | null>(null);
@@ -19,8 +30,10 @@ export default function TeamManager() {
     id: 0,
     name: '',
     role: '',
+    department: 'Engineering',
     bio: '',
     initials: 'MH',
+    email: '',
     linkedin: '#',
     twitter: '#',
     github: '#',
@@ -37,8 +50,10 @@ export default function TeamManager() {
       id: Date.now(),
       name: '',
       role: '',
+      department: 'Engineering',
       bio: '',
       initials: 'MH',
+      email: '',
       linkedin: 'https://linkedin.com',
       twitter: 'https://twitter.com',
       github: 'https://github.com',
@@ -52,8 +67,10 @@ export default function TeamManager() {
       id: member.id,
       name: member.name,
       role: member.role,
+      department: member.department || 'Engineering',
       bio: member.bio,
       initials: member.initials || 'DM',
+      email: member.email || '',
       linkedin: member.linkedin || '#',
       twitter: member.twitter || '#',
       github: member.github || '#',
@@ -79,8 +96,10 @@ export default function TeamManager() {
       id: editingItem ? editingItem.id : Date.now(),
       name: formData.name,
       role: formData.role,
+      department: formData.department,
       bio: formData.bio,
       initials: inits,
+      email: formData.email,
       linkedin: formData.linkedin,
       twitter: formData.twitter,
       github: formData.github,
@@ -104,12 +123,15 @@ export default function TeamManager() {
     setItemToDelete(null);
   };
 
-  const filtered = team.filter(
-    (m: any) =>
+  const filtered = team.filter((m: any) => {
+    const matchesSearch =
       m.name.toLowerCase().includes(search.toLowerCase()) ||
       m.role.toLowerCase().includes(search.toLowerCase()) ||
-      m.bio.toLowerCase().includes(search.toLowerCase())
-  );
+      m.bio.toLowerCase().includes(search.toLowerCase()) ||
+      (m.department && m.department.toLowerCase().includes(search.toLowerCase()));
+    const matchesDept = selectedDept === 'All' || m.department === selectedDept;
+    return matchesSearch && matchesDept;
+  });
 
   return (
     <div className="crud-container">
@@ -132,11 +154,24 @@ export default function TeamManager() {
           <span>🔍</span>
           <input
             type="text"
-            placeholder="Search by name, role, bio..."
+            placeholder="Search by name, role, department, bio..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+      </div>
+
+      {/* Department Tabs */}
+      <div className="dept-tabs">
+        {['All', ...DEPARTMENTS].map((dept) => (
+          <button
+            key={dept}
+            className={`dept-tab-btn ${selectedDept === dept ? 'active' : ''}`}
+            onClick={() => setSelectedDept(dept)}
+          >
+            {dept}
+          </button>
+        ))}
       </div>
 
       <div className="cards-grid">
@@ -165,19 +200,34 @@ export default function TeamManager() {
               </div>
             </div>
 
-            <h3 className="card-title">{member.name}</h3>
-            <span className="member-role">{member.role}</span>
+            <div>
+              <span className="member-dept-badge">{member.department || 'Engineering'}</span>
+              <h3 className="card-title">{member.name}</h3>
+              <span className="member-role">{member.role}</span>
+            </div>
+
             <p className="card-desc">{member.bio}</p>
 
             <div className="social-links-row">
+              {member.email && (
+                <a href={`mailto:${member.email}`} className="social-icon" title={member.email}>
+                  ✉️ {member.email}
+                </a>
+              )}
               {member.linkedin && member.linkedin !== '#' && (
-                <span className="social-icon">🔗 LinkedIn</span>
+                <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon">
+                  🔗 LinkedIn
+                </a>
               )}
               {member.github && member.github !== '#' && (
-                <span className="social-icon">🐙 GitHub</span>
+                <a href={member.github} target="_blank" rel="noopener noreferrer" className="social-icon">
+                  🐙 GitHub
+                </a>
               )}
               {member.twitter && member.twitter !== '#' && (
-                <span className="social-icon">🐦 X</span>
+                <a href={member.twitter} target="_blank" rel="noopener noreferrer" className="social-icon">
+                  🐦 X
+                </a>
               )}
             </div>
           </div>
@@ -186,7 +236,7 @@ export default function TeamManager() {
 
       {filtered.length === 0 && (
         <div className="empty-state">
-          <p>No team members match your search.</p>
+          <p>No team members match your filter.</p>
         </div>
       )}
 
@@ -194,9 +244,19 @@ export default function TeamManager() {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingItem ? 'Edit Member' : 'Add Team Member'}
+        title={editingItem ? 'Edit Member Profile' : 'Add New Team Member'}
       >
         <form onSubmit={handleSave} className="crud-form">
+          {/* Live mini preview */}
+          <div className="member-preview-box">
+            <div className="avatar-wrap large">{formData.initials || 'DM'}</div>
+            <div className="preview-meta">
+              <span className="p-dept">{formData.department || 'Engineering'}</span>
+              <h4 className="p-name">{formData.name || 'Member Name'}</h4>
+              <span className="p-role">{formData.role || 'Job Title / Role'}</span>
+            </div>
+          </div>
+
           <div className="form-row-2">
             <div className="form-group">
               <label>Full Name *</label>
@@ -215,19 +275,45 @@ export default function TeamManager() {
                 placeholder="e.g. MH"
                 maxLength={4}
                 value={formData.initials}
-                onChange={(e) => setFormData({ ...formData, initials: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, initials: e.target.value.toUpperCase() })}
               />
             </div>
           </div>
 
+          <div className="form-row-2">
+            <div className="form-group">
+              <label>Designation / Role *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Founder & Chief Executive Officer"
+                value={formData.role}
+                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+              />
+            </div>
+            <div className="form-group">
+              <label>Department *</label>
+              <select
+                className="select-input"
+                value={formData.department}
+                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+              >
+                {DEPARTMENTS.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <div className="form-group">
-            <label>Designation / Role *</label>
+            <label>Work Email Address</label>
             <input
-              type="text"
-              required
-              placeholder="e.g. Founder & Chief Executive Officer"
-              value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+              type="email"
+              placeholder="e.g. mehedi@deepmindsoft.com"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
           </div>
 
@@ -340,6 +426,90 @@ export default function TeamManager() {
           color: white;
           font-size: 0.9rem;
           outline: none;
+        }
+        .dept-tabs {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .dept-tab-btn {
+          padding: 6px 14px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          color: #94a3b8;
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .dept-tab-btn:hover {
+          background: rgba(108, 99, 255, 0.15);
+          color: #cbd5e1;
+        }
+        .dept-tab-btn.active {
+          background: linear-gradient(135deg, rgba(108, 99, 255, 0.3), rgba(0, 212, 255, 0.3));
+          border-color: #6c63ff;
+          color: #00d4ff;
+        }
+        .member-dept-badge {
+          display: inline-block;
+          font-size: 0.7rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #6c63ff;
+          margin-bottom: 4px;
+        }
+        .member-preview-box {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding: 1rem;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.02);
+          border: 1px solid rgba(255, 255, 255, 0.06);
+          margin-bottom: 0.5rem;
+        }
+        .avatar-wrap.large {
+          width: 56px;
+          height: 56px;
+          font-size: 1.25rem;
+        }
+        .preview-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .p-dept {
+          font-size: 0.68rem;
+          color: #6c63ff;
+          font-weight: 700;
+          text-transform: uppercase;
+        }
+        .p-name {
+          font-size: 1.1rem;
+          font-weight: 700;
+          color: white;
+          margin: 0;
+        }
+        .p-role {
+          font-size: 0.8rem;
+          color: #00d4ff;
+        }
+        .select-input {
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          padding: 10px 14px;
+          color: white;
+          font-size: 0.9rem;
+          outline: none;
+          font-family: inherit;
+        }
+        .select-input option {
+          background: #0a0f1d;
+          color: white;
         }
         .cards-grid {
           display: grid;

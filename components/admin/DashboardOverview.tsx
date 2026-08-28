@@ -161,6 +161,9 @@ export default function DashboardOverview({ onNavigate }: DashboardOverviewProps
             <button className="quick-btn" onClick={() => onNavigate('hero')}>
               <span>✨</span> Edit Hero Banner
             </button>
+            <button className="quick-btn" onClick={() => onNavigate('team')}>
+              <span>👥</span> Add Team Member
+            </button>
             <button className="quick-btn" onClick={() => onNavigate('services')}>
               <span>💻</span> Add New Service
             </button>
