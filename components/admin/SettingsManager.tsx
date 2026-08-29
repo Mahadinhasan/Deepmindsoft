@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 import ConfirmModal from './ConfirmModal';
+import { parseGoogleMapsEmbedUrl, parseGoogleMapsDirectLink } from '@/lib/mapUtils';
 
 export default function SettingsManager() {
   const { data, updateCompanySocials, resetToDefaultSeed } = useSiteData();
@@ -320,16 +321,49 @@ export default function SettingsManager() {
               </div>
             </div>
 
-            <div className="form-section-title" style={{ marginTop: '0.75rem' }}>🗺️ Google Maps Location & Navigation</div>
+            <div className="form-section-title" style={{ marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+              <span>🗺️ Google Maps Location & Navigation</span>
+              <button
+                type="button"
+                className="btn-secondary-admin"
+                style={{ fontSize: '0.78rem', padding: '5px 12px', background: 'rgba(0, 212, 255, 0.1)', color: '#00d4ff', borderColor: 'rgba(0, 212, 255, 0.3)' }}
+                onClick={() => {
+                  if (!companyForm.address) {
+                    showToast('Please enter an office address above first.');
+                    return;
+                  }
+                  const embedUrl = parseGoogleMapsEmbedUrl(companyForm.address, companyForm.address);
+                  const directLink = parseGoogleMapsDirectLink(companyForm.address, companyForm.address);
+                  setCompanyForm({ ...companyForm, googleMapsEmbedUrl: embedUrl, googleMapsLink: directLink });
+                  showToast('Generated Google Map from office address!');
+                }}
+              >
+                ⚡ Auto-Generate Map From Office Address
+              </button>
+            </div>
+
+            <div style={{ background: 'rgba(0, 212, 255, 0.05)', border: '1px solid rgba(0, 212, 255, 0.15)', borderRadius: '8px', padding: '10px 14px', marginBottom: '1rem', fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.5 }}>
+              💡 <strong>Smart Map URL Conversion:</strong> You can paste <em>anything</em> here — full <code>&lt;iframe&gt;...&lt;/iframe&gt;</code> embed HTML from Google Maps, a normal Google Maps link, a place search link, or even just your office address. It automatically formats into a working, responsive embed URL!
+            </div>
+
             <div className="form-row-2">
               <div className="form-group">
-                <label>Google Maps Embed Iframe URL *</label>
+                <label>Google Maps Embed URL / &lt;iframe&gt; HTML / Address *</label>
                 <input
                   type="text"
                   required
-                  placeholder="https://www.google.com/maps/embed?pb=..."
+                  placeholder="Paste iframe embed code, maps link, or address (e.g. Banani, Dhaka)"
                   value={companyForm.googleMapsEmbedUrl}
-                  onChange={(e) => setCompanyForm({ ...companyForm, googleMapsEmbedUrl: e.target.value })}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const parsed = parseGoogleMapsEmbedUrl(val, companyForm.address);
+                    const direct = parseGoogleMapsDirectLink(val, companyForm.address);
+                    setCompanyForm({
+                      ...companyForm,
+                      googleMapsEmbedUrl: parsed,
+                      googleMapsLink: companyForm.googleMapsLink ? companyForm.googleMapsLink : direct,
+                    });
+                  }}
                 />
               </div>
               <div className="form-group">
@@ -339,39 +373,40 @@ export default function SettingsManager() {
                   required
                   placeholder="https://maps.google.com/?q=..."
                   value={companyForm.googleMapsLink}
-                  onChange={(e) => setCompanyForm({ ...companyForm, googleMapsLink: e.target.value })}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCompanyForm({ ...companyForm, googleMapsLink: parseGoogleMapsDirectLink(val, companyForm.address) });
+                  }}
                 />
               </div>
             </div>
 
             {/* Live Map Preview Box */}
-            {companyForm.googleMapsEmbedUrl && (
-              <div className="admin-map-preview">
-                <div className="map-preview-header">
-                  <span>📍 Live Interactive Map Preview</span>
-                  <a
-                    href={companyForm.googleMapsLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="map-preview-link"
-                  >
-                    Open in Google Maps ↗
-                  </a>
-                </div>
-                <div className="map-frame-wrap">
-                  <iframe
-                    src={companyForm.googleMapsEmbedUrl}
-                    width="100%"
-                    height="240"
-                    style={{ border: 0, borderRadius: '10px' }}
-                    allowFullScreen={false}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title="Admin Google Map Preview"
-                  />
-                </div>
+            <div className="admin-map-preview">
+              <div className="map-preview-header">
+                <span>📍 Live Interactive Map Preview <span style={{ color: '#10B981', fontSize: '0.78rem', fontWeight: 600 }}>(✓ Active)</span></span>
+                <a
+                  href={parseGoogleMapsDirectLink(companyForm.googleMapsLink || companyForm.googleMapsEmbedUrl, companyForm.address)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="map-preview-link"
+                >
+                  Open in Google Maps ↗
+                </a>
               </div>
-            )}
+              <div className="map-frame-wrap">
+                <iframe
+                  src={parseGoogleMapsEmbedUrl(companyForm.googleMapsEmbedUrl, companyForm.address)}
+                  width="100%"
+                  height="240"
+                  style={{ border: 0, borderRadius: '10px' }}
+                  allowFullScreen={false}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Admin Google Map Preview"
+                />
+              </div>
+            </div>
 
             <div className="contact-preview-box">
               <span className="preview-label">Live Public Preview:</span>

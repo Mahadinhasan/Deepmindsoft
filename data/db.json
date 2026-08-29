@@ -917,8 +917,8 @@
     "linkedin": "https://linkedin.com/company/deepmindsoft",
     "twitter": "https://twitter.com/deepmindsoft",
     "youtube": "https://youtube.com/@deepmindsoft",
-    "googleMapsEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.050541784918!2d90.40310337589724!3d23.780327387600705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7715a40c603%3A0xec01cd75f33139f7!2sBanani%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd",
-    "googleMapsLink": "https://maps.google.com/?q=Banani,+Dhaka,+Bangladesh"
+    "googleMapsEmbedUrl": "https://maps.google.com/maps?q=Skybiz%20Communication%20Network&t=&z=15&ie=UTF8&iwloc=&output=embed",
+    "googleMapsLink": "google.com/maps/place/Skybiz+Communication+Network/@23.8461445,90.3654215,2671m/data=!3m1!1e3!4m6!3m5!1s0x3755c1121f8a2c07:0x491c54c6df894590!8m2!3d23.8363981!4d90.3709984!16s%2Fg%2F11f9fg4lvb?entry=ttu&g_ep=EgoyMDI2MDgyNi4wIKXMDSoASAFQAw%3D%3D"
   },
   "inquiries": [
     {
@@ -963,7 +963,7 @@
     "passwordHash": "be9eeb2dd5fdfb37f353c80d3cbac214cbb9fd98fc58fa1af9695b9a7404433381f75b6510e170983f93d1772e942d6bdfe2f512e266eb1f37b239cd4209ed4d",
     "salt": "bf2b36f8c1fe5a8dc8c5c157e7624cf7"
   },
-  "updatedAt": "2026-08-28T05:23:55.775Z",
+  "updatedAt": "2026-08-29T06:24:43.925Z",
   "heroContent": {
     "badge": "🇧🇩 Asia/Bangladesh • UTC +6 • Technology You Can Trust",
     "titleMain": "Enterprise Software",

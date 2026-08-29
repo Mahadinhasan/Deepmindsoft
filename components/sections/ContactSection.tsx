@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useSiteData } from '@/lib/DataContext';
+import { parseGoogleMapsEmbedUrl, parseGoogleMapsDirectLink } from '@/lib/mapUtils';
 
 export default function ContactSection() {
   const { data, refreshData } = useSiteData();
@@ -148,20 +149,18 @@ export default function ContactSection() {
             <div className="map-container glass-card">
               <div className="map-header-row">
                 <span className="map-header-title">📍 Office Location Map</span>
-                {(companySocials as any).googleMapsLink && (
-                  <a
-                    href={(companySocials as any).googleMapsLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="map-direct-btn"
-                  >
-                    Open in Google Maps ↗
-                  </a>
-                )}
+                <a
+                  href={parseGoogleMapsDirectLink((companySocials as any).googleMapsLink || (companySocials as any).googleMapsEmbedUrl, companySocials.address)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="map-direct-btn"
+                >
+                  Open in Google Maps ↗
+                </a>
               </div>
               <iframe
                 title="deepmind soft Office Location Map"
-                src={(companySocials as any).googleMapsEmbedUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.050541784918!2d90.40310337589724!3d23.780327387600705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7715a40c603%3A0xec01cd75f33139f7!2sBanani%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd"}
+                src={parseGoogleMapsEmbedUrl((companySocials as any).googleMapsEmbedUrl, companySocials.address)}
                 width="100%"
                 height="220"
                 style={{ border: 0, borderRadius: '12px' }}
