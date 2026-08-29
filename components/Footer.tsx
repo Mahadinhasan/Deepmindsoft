@@ -111,17 +111,6 @@ export default function Footer() {
                       <a href="#" className="footer__col-link">{item}</a>
                     </li>
                   ))}
-                  {category === 'Support' && (
-                    <li>
-                      <a
-                        href="/admin"
-                        className="footer__col-link"
-                        style={{ color: '#00D4FF', fontWeight: 600 }}
-                      >
-                        ⚡ Admin Control Panel
-                      </a>
-                    </li>
-                  )}
                 </ul>
               </div>
             ))}
@@ -136,13 +125,6 @@ export default function Footer() {
             <span className="footer__badge">🇧🇩 Asia/Bangladesh (UTC+6)</span>
             <span className="footer__badge">ISO 9001:2015</span>
             <span className="footer__badge">SOC 2 Compliant</span>
-            <a
-              href="/admin"
-              className="footer__badge"
-              style={{ color: '#00D4FF', textDecoration: 'none', border: '1px solid rgba(0, 212, 255, 0.4)' }}
-            >
-              🔒 Admin Login
-            </a>
           </div>
         </div>
       </div>
