@@ -7,7 +7,7 @@ export default function CareersSection() {
   const benefits = data.benefits || [];
 
   return (
-    <section id="careers" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>
+    <section id="careers" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative' }}>
       <div className="careers__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

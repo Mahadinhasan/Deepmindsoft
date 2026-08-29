@@ -30,7 +30,7 @@ export default function TestimonialsSection() {
   const t = testimonials[active];
 
   return (
-    <section id="testimonials" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
+    <section id="testimonials" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative', overflow: 'hidden' }}>
       <div className="test__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

@@ -10,7 +10,7 @@ export default function ProcessSection() {
   const { data } = useSiteData();
   const processSteps = data.processSteps || [];
   return (
-    <section id="process" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
+    <section id="process" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative', overflow: 'hidden' }}>
       <div className="process__glow-left" />
       <div className="process__glow-right" />
       <div className="container">

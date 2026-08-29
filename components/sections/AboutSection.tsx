@@ -18,7 +18,7 @@ const achievements = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>
+    <section id="about" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative' }}>
       <div className="about__glow" />
       <div className="container">
         <div className="about__grid">

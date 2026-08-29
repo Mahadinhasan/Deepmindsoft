@@ -13,7 +13,7 @@ const features = [
 
 export default function WhyUsSection() {
   return (
-    <section id="why-us" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>
+    <section id="why-us" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative' }}>
       <div className="why__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

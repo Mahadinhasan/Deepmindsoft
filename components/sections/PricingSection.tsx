@@ -9,7 +9,7 @@ export default function PricingSection() {
 
 
   return (
-    <section id="pricing" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
+    <section id="pricing" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative', overflow: 'hidden' }}>
       <div className="pricing__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>

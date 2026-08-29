@@ -12,7 +12,7 @@ export default function PortfolioSection() {
 
 
   return (
-    <section id="portfolio" className="section-padding" style={{ background: '#0D1117' }}>
+    <section id="portfolio" className="section-padding" style={{ background: 'var(--color-bg-secondary)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <div className="section-badge" style={{ display: 'inline-flex' }}>Our Work</div>

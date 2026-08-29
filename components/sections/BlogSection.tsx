@@ -6,7 +6,7 @@ export default function BlogSection() {
   const blogPosts = data.blogPosts || [];
 
   return (
-    <section id="blog" className="section-padding" style={{ background: '#0D1117', position: 'relative' }}>
+    <section id="blog" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative' }}>
       <div className="blog__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

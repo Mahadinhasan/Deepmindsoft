@@ -5,7 +5,7 @@ export default function IndustriesSection() {
   const { data } = useSiteData();
   const industries = data.industries || [];
   return (
-    <section id="industries" className="section-padding" style={{ background: '#0D1117', position: 'relative', overflow: 'hidden' }}>
+    <section id="industries" className="section-padding" style={{ background: 'var(--color-bg-secondary)', position: 'relative', overflow: 'hidden' }}>
       <div className="ind__glow" />
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

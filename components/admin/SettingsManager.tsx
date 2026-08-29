@@ -28,6 +28,8 @@ export default function SettingsManager() {
     twitter: socials.twitter || 'https://twitter.com/deepmindsoft',
     tiktok: socials.tiktok || 'https://tiktok.com/@deepmindsoft',
     youtube: socials.youtube || 'https://youtube.com/@deepmindsoft',
+    googleMapsEmbedUrl: socials.googleMapsEmbedUrl || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.050541784918!2d90.40310337589724!3d23.780327387600705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7715a40c603%3A0xec01cd75f33139f7!2sBanani%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd',
+    googleMapsLink: socials.googleMapsLink || 'https://maps.google.com/?q=Banani,+Dhaka,+Bangladesh',
   });
 
   // Keep form in sync when backend data loads or updates
@@ -49,6 +51,8 @@ export default function SettingsManager() {
         twitter: (data.companySocials as any).twitter || 'https://twitter.com/deepmindsoft',
         tiktok: data.companySocials.tiktok || 'https://tiktok.com/@deepmindsoft',
         youtube: (data.companySocials as any).youtube || 'https://youtube.com/@deepmindsoft',
+        googleMapsEmbedUrl: (data.companySocials as any).googleMapsEmbedUrl || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.050541784918!2d90.40310337589724!3d23.780327387600705!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7715a40c603%3A0xec01cd75f33139f7!2sBanani%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd',
+        googleMapsLink: (data.companySocials as any).googleMapsLink || 'https://maps.google.com/?q=Banani,+Dhaka,+Bangladesh',
       });
     }
   }, [data.companySocials]);
@@ -316,6 +320,59 @@ export default function SettingsManager() {
               </div>
             </div>
 
+            <div className="form-section-title" style={{ marginTop: '0.75rem' }}>🗺️ Google Maps Location & Navigation</div>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Google Maps Embed Iframe URL *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="https://www.google.com/maps/embed?pb=..."
+                  value={companyForm.googleMapsEmbedUrl}
+                  onChange={(e) => setCompanyForm({ ...companyForm, googleMapsEmbedUrl: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label>Direct Google Maps Link (for "Open in Maps" button) *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="https://maps.google.com/?q=..."
+                  value={companyForm.googleMapsLink}
+                  onChange={(e) => setCompanyForm({ ...companyForm, googleMapsLink: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {/* Live Map Preview Box */}
+            {companyForm.googleMapsEmbedUrl && (
+              <div className="admin-map-preview">
+                <div className="map-preview-header">
+                  <span>📍 Live Interactive Map Preview</span>
+                  <a
+                    href={companyForm.googleMapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="map-preview-link"
+                  >
+                    Open in Google Maps ↗
+                  </a>
+                </div>
+                <div className="map-frame-wrap">
+                  <iframe
+                    src={companyForm.googleMapsEmbedUrl}
+                    width="100%"
+                    height="240"
+                    style={{ border: 0, borderRadius: '10px' }}
+                    allowFullScreen={false}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Admin Google Map Preview"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="contact-preview-box">
               <span className="preview-label">Live Public Preview:</span>
               <div className="preview-content">
@@ -579,17 +636,47 @@ export default function SettingsManager() {
           padding-bottom: 0.4rem;
           margin-bottom: 0.25rem;
         }
+        .admin-map-preview {
+          background: rgba(0, 0, 0, 0.3);
+          border: 1px solid rgba(0, 212, 255, 0.2);
+          border-radius: 12px;
+          padding: 1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          margin-top: 0.25rem;
+        }
+        .map-preview-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #00d4ff;
+        }
+        .map-preview-link {
+          color: #6c63ff;
+          font-size: 0.78rem;
+          text-decoration: underline;
+        }
+        .map-preview-link:hover {
+          color: #00d4ff;
+        }
+        .map-frame-wrap {
+          border-radius: 10px;
+          overflow: hidden;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
         .contact-preview-box {
           background: rgba(0, 212, 255, 0.05);
           border: 1px solid rgba(0, 212, 255, 0.2);
           border-radius: 10px;
-          padding: 1rem 1.25rem;
+          padding: 0.85rem 1rem;
           margin-top: 0.5rem;
         }
         .preview-label {
-          font-size: 0.72rem;
+          font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
           color: #00d4ff;
           display: block;
           margin-bottom: 0.35rem;

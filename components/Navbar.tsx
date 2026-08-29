@@ -18,6 +18,25 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  // Load theme preference on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('deepmind_theme') as 'dark' | 'light' | null;
+    if (saved === 'light' || saved === 'dark') {
+      setTheme(saved);
+      document.documentElement.setAttribute('data-theme', saved);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('deepmind_theme', nextTheme);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -73,6 +92,18 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar__actions">
+          {/* Dark / Light Mode Toggle Button */}
+          <button
+            id="theme-toggle-btn"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+          >
+            <span className="theme-icon">{theme === 'dark' ? '☀️' : '🌙'}</span>
+            <span className="theme-label">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+
           <a href="#contact" className="btn-primary navbar__cta">Get a Free Quote</a>
           <button
             id="mobile-menu-btn"
@@ -89,6 +120,18 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="navbar__mobile">
+          <div className="mobile-theme-row">
+            <span>Theme Mode</span>
+            <button
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+            >
+              <span className="theme-icon">{theme === 'dark' ? '☀️' : '🌙'}</span>
+              <span className="theme-label">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+            </button>
+          </div>
+
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -99,7 +142,7 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <a href="#contact" className="btn-primary" style={{ marginTop: '1rem', textAlign: 'center' }}>
+          <a href="#contact" className="btn-primary" style={{ marginTop: '1rem', textAlign: 'center' }} onClick={() => setMobileOpen(false)}>
             Get a Free Quote
           </a>
         </div>
@@ -163,12 +206,12 @@ export default function Navbar() {
           font-size: 1.2rem;
           font-weight: 800;
           letter-spacing: -0.02em;
-          color: white;
+          color: var(--color-text);
           line-height: 1.1;
         }
         .navbar__logo-sub {
           font-size: 0.65rem;
-          color: #94A3B8;
+          color: var(--color-text-muted);
           font-weight: 500;
           letter-spacing: 0.04em;
         }
@@ -181,15 +224,15 @@ export default function Navbar() {
           padding: 6px 12px;
           font-size: 0.875rem;
           font-weight: 500;
-          color: #94A3B8;
+          color: var(--color-text-secondary);
           border-radius: 8px;
           transition: color 0.2s, background 0.2s;
           text-decoration: none;
           white-space: nowrap;
         }
         .navbar__link:hover, .navbar__link--active {
-          color: white;
-          background: rgba(255,255,255,0.06);
+          color: var(--color-text);
+          background: var(--color-surface-hover);
         }
         .navbar__link--active { color: #00D4FF; }
         .navbar__actions {
@@ -201,6 +244,45 @@ export default function Navbar() {
         .navbar__cta { padding: 10px 22px; font-size: 0.875rem; }
 
 
+        .theme-toggle-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 14px;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 999px;
+          color: var(--color-text);
+          font-size: 0.82rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          backdrop-filter: blur(8px);
+        }
+        .theme-toggle-btn:hover {
+          background: rgba(108, 99, 255, 0.15);
+          border-color: rgba(108, 99, 255, 0.4);
+          transform: translateY(-1px);
+        }
+        .theme-icon {
+          font-size: 1rem;
+          line-height: 1;
+        }
+        .theme-label {
+          font-size: 0.8rem;
+          letter-spacing: 0.02em;
+        }
+        .mobile-theme-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 8px 16px 16px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          margin-bottom: 0.5rem;
+          font-size: 0.85rem;
+          color: #94a3b8;
+          font-weight: 600;
+        }
         .navbar__hamburger {
           display: none;
           flex-direction: column;
@@ -214,7 +296,7 @@ export default function Navbar() {
           display: block;
           width: 22px;
           height: 2px;
-          background: white;
+          background: var(--color-text);
           border-radius: 2px;
           transition: all 0.3s;
         }
@@ -226,19 +308,19 @@ export default function Navbar() {
           flex-direction: column;
           gap: 0.25rem;
           padding: 1rem 1.5rem 1.5rem;
-          background: rgba(8, 11, 20, 0.98);
-          border-top: 1px solid rgba(255,255,255,0.08);
+          background: var(--color-bg-secondary);
+          border-top: 1px solid var(--color-border);
         }
         .navbar__mobile-link {
           padding: 12px 16px;
           font-size: 1rem;
           font-weight: 500;
-          color: #94A3B8;
+          color: var(--color-text-secondary);
           border-radius: 8px;
           transition: color 0.2s, background 0.2s;
           text-decoration: none;
         }
-        .navbar__mobile-link:hover { color: white; background: rgba(255,255,255,0.06); }
+        .navbar__mobile-link:hover { color: var(--color-text); background: var(--color-surface-hover); }
         @media (max-width: 1080px) { .navbar__links { display: none; } }
         @media (max-width: 768px) {
           .navbar__cta { display: none; }
