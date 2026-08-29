@@ -336,6 +336,8 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 body {
@@ -343,6 +345,13 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   line-height: 1.6;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+main {
+  max-width: 100vw;
   overflow-x: hidden;
 }
 

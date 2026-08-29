@@ -57,10 +57,21 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  // Close mobile menu on screen resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''} ${mobileOpen ? 'navbar--open' : ''}`}>
       <div className="container navbar__inner">
-        <a href="#hero" className="navbar__logo">
+        <a href="#hero" className="navbar__logo" onClick={() => setMobileOpen(false)}>
           <div className="navbar__logo-img-wrap">
             <Image
               src="/logo.png"
@@ -105,25 +116,40 @@ export default function Navbar() {
           </button>
 
           <a href="#contact" className="btn-primary navbar__cta">Get a Free Quote</a>
+
+          {/* Mobile Hamburger Toggle Button */}
           <button
             id="mobile-menu-btn"
-            className="navbar__hamburger"
+            className={`navbar__hamburger ${mobileOpen ? 'is-active' : ''}`}
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
           >
-            <span className={`hamburger-bar ${mobileOpen ? 'bar-open-1' : ''}`} />
-            <span className={`hamburger-bar ${mobileOpen ? 'bar-open-2' : ''}`} />
-            <span className={`hamburger-bar ${mobileOpen ? 'bar-open-3' : ''}`} />
+            <span className="hamburger-box">
+              <span className={`hamburger-bar ${mobileOpen ? 'bar-open-1' : ''}`} />
+              <span className={`hamburger-bar ${mobileOpen ? 'bar-open-2' : ''}`} />
+              <span className={`hamburger-bar ${mobileOpen ? 'bar-open-3' : ''}`} />
+            </span>
           </button>
         </div>
       </div>
 
+      {/* Backdrop overlay */}
+      {mobileOpen && (
+        <div
+          className="navbar__backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Drawer Menu */}
       {mobileOpen && (
         <div className="navbar__mobile">
           <div className="mobile-theme-row">
-            <span>Theme Mode</span>
+            <span>Color Theme</span>
             <button
-              className="theme-toggle-btn"
+              className="theme-toggle-btn theme-toggle-btn--mobile"
               onClick={toggleTheme}
               aria-label="Toggle theme"
             >
@@ -132,23 +158,33 @@ export default function Navbar() {
             </button>
           </div>
 
-          {navLinks.map((link) => (
+          <div className="navbar__mobile-list">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`navbar__mobile-link ${activeSection === link.href.slice(1) ? 'navbar__mobile-link--active' : ''}`}
+                onClick={() => setMobileOpen(false)}
+              >
+                <span>{link.label}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </a>
+            ))}
+          </div>
+
+          <div className="navbar__mobile-cta-wrap">
             <a
-              key={link.href}
-              href={link.href}
-              className="navbar__mobile-link"
+              href="#contact"
+              className="btn-primary navbar__mobile-cta"
               onClick={() => setMobileOpen(false)}
             >
-              {link.label}
+              Get a Free Quote
             </a>
-          ))}
-          <a href="#contact" className="btn-primary" style={{ marginTop: '1rem', textAlign: 'center' }} onClick={() => setMobileOpen(false)}>
-            Get a Free Quote
-          </a>
+          </div>
         </div>
       )}
-
-
 
       <style jsx>{`
         .navbar {
@@ -156,33 +192,58 @@ export default function Navbar() {
           top: 0;
           left: 0;
           right: 0;
+          width: 100%;
+          max-width: 100vw;
           z-index: 1000;
           padding: 1rem 0;
-          transition: all 0.3s ease;
+          transition: background 0.3s ease, padding 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+          box-sizing: border-box;
         }
         .navbar--scrolled {
-          background: rgba(8, 11, 20, 0.9);
+          background: rgba(8, 11, 20, 0.92);
           backdrop-filter: blur(20px);
-          border-bottom: 1px solid rgba(255,255,255,0.08);
+          -webkit-backdrop-filter: blur(20px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
           padding: 0.75rem 0;
-          box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
+        .navbar--open {
+          background: rgba(8, 11, 20, 0.98) !important;
+          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        :global([data-theme="light"]) .navbar--scrolled {
+          background: rgba(255, 255, 255, 0.94);
+          border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        :global([data-theme="light"]) .navbar--open {
+          background: rgba(255, 255, 255, 0.98) !important;
+          border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
         .navbar__inner {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1.5rem;
+          gap: 1rem;
+          width: 100%;
+          max-width: 100%;
+          box-sizing: border-box;
         }
         .navbar__logo {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           text-decoration: none;
-          flex-shrink: 0;
+          flex-shrink: 1;
+          min-width: 0;
         }
         .navbar__logo-img-wrap {
-          width: 40px;
-          height: 40px;
+          width: 38px;
+          height: 38px;
           border-radius: 10px;
           overflow: hidden;
           background: #ffffff;
@@ -191,6 +252,7 @@ export default function Navbar() {
           align-items: center;
           justify-content: center;
           box-shadow: 0 0 16px rgba(0, 212, 255, 0.3);
+          flex-shrink: 0;
         }
         .navbar__logo-img {
           width: 100%;
@@ -200,25 +262,29 @@ export default function Navbar() {
         .navbar__logo-text-group {
           display: flex;
           flex-direction: column;
+          min-width: 0;
         }
         .navbar__logo-text {
           font-family: 'Space Grotesk', sans-serif;
-          font-size: 1.2rem;
+          font-size: 1.15rem;
           font-weight: 800;
           letter-spacing: -0.02em;
           color: var(--color-text);
           line-height: 1.1;
+          white-space: nowrap;
         }
         .navbar__logo-sub {
           font-size: 0.65rem;
           color: var(--color-text-muted);
           font-weight: 500;
           letter-spacing: 0.04em;
+          white-space: nowrap;
         }
         .navbar__links {
           display: flex;
           align-items: center;
           gap: 0.25rem;
+          flex-shrink: 0;
         }
         .navbar__link {
           padding: 6px 12px;
@@ -234,21 +300,26 @@ export default function Navbar() {
           color: var(--color-text);
           background: var(--color-surface-hover);
         }
-        .navbar__link--active { color: #00D4FF; }
+        .navbar__link--active { color: #00D4FF; font-weight: 600; }
+        
         .navbar__actions {
           display: flex;
           align-items: center;
-          gap: 1rem;
+          gap: 0.75rem;
           flex-shrink: 0;
         }
-        .navbar__cta { padding: 10px 22px; font-size: 0.875rem; }
-
+        .navbar__cta { 
+          padding: 9px 20px; 
+          font-size: 0.875rem; 
+          white-space: nowrap;
+        }
 
         .theme-toggle-btn {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 6px;
-          padding: 8px 14px;
+          padding: 7px 12px;
           background: rgba(255, 255, 255, 0.05);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 999px;
@@ -258,6 +329,12 @@ export default function Navbar() {
           cursor: pointer;
           transition: all 0.2s ease;
           backdrop-filter: blur(8px);
+          flex-shrink: 0;
+        }
+        :global([data-theme="light"]) .theme-toggle-btn {
+          background: rgba(15, 23, 42, 0.04);
+          border-color: rgba(15, 23, 42, 0.12);
+          color: #0F172A;
         }
         .theme-toggle-btn:hover {
           background: rgba(108, 99, 255, 0.15);
@@ -265,68 +342,223 @@ export default function Navbar() {
           transform: translateY(-1px);
         }
         .theme-icon {
-          font-size: 1rem;
+          font-size: 0.95rem;
           line-height: 1;
         }
         .theme-label {
           font-size: 0.8rem;
           letter-spacing: 0.02em;
         }
+
+        /* Hamburger button */
+        .navbar__hamburger {
+          display: none;
+          align-items: center;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          padding: 0;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          cursor: pointer;
+          flex-shrink: 0;
+          transition: all 0.2s ease;
+        }
+        :global([data-theme="light"]) .navbar__hamburger {
+          background: rgba(15, 23, 42, 0.04);
+          border-color: rgba(15, 23, 42, 0.12);
+        }
+        .navbar__hamburger:hover, .navbar__hamburger.is-active {
+          background: rgba(108, 99, 255, 0.15);
+          border-color: rgba(108, 99, 255, 0.4);
+        }
+        .hamburger-box {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 4px;
+          width: 18px;
+          height: 18px;
+        }
+        .hamburger-bar {
+          display: block;
+          width: 100%;
+          height: 2px;
+          background: var(--color-text);
+          border-radius: 2px;
+          transition: all 0.25s ease-in-out;
+        }
+        :global([data-theme="light"]) .hamburger-bar {
+          background: #0F172A;
+        }
+        .bar-open-1 {
+          transform: translateY(6px) rotate(45deg);
+        }
+        .bar-open-2 {
+          opacity: 0;
+          transform: scaleX(0);
+        }
+        .bar-open-3 {
+          transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* Backdrop overlay */
+        .navbar__backdrop {
+          position: fixed;
+          inset: 0;
+          top: 60px;
+          background: rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
+          z-index: 998;
+          animation: fadeIn 0.2s ease-out;
+        }
+
+        /* Mobile drawer */
+        .navbar__mobile {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+          padding: 1rem 1.25rem 1.5rem;
+          background: rgba(8, 11, 20, 0.98);
+          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px);
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+          max-height: calc(100vh - 70px);
+          overflow-y: auto;
+          z-index: 999;
+          box-sizing: border-box;
+          animation: mobileSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        :global([data-theme="light"]) .navbar__mobile {
+          background: rgba(255, 255, 255, 0.98);
+          border-top-color: rgba(15, 23, 42, 0.08);
+          border-bottom-color: rgba(15, 23, 42, 0.1);
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes mobileSlide {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
         .mobile-theme-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 8px 16px 16px;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          padding: 8px 12px 14px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
           margin-bottom: 0.5rem;
           font-size: 0.85rem;
-          color: #94a3b8;
+          color: var(--color-text-muted);
           font-weight: 600;
         }
-        .navbar__hamburger {
-          display: none;
-          flex-direction: column;
-          gap: 5px;
-          padding: 4px;
-          background: none;
-          border: none;
-          cursor: pointer;
+        :global([data-theme="light"]) .mobile-theme-row {
+          border-bottom-color: rgba(15, 23, 42, 0.08);
+          color: #64748B;
         }
-        .hamburger-bar {
-          display: block;
-          width: 22px;
-          height: 2px;
-          background: var(--color-text);
-          border-radius: 2px;
-          transition: all 0.3s;
-        }
-        .bar-open-1 { transform: rotate(45deg) translate(5px, 5px); }
-        .bar-open-2 { opacity: 0; }
-        .bar-open-3 { transform: rotate(-45deg) translate(5px, -5px); }
-        .navbar__mobile {
+
+        .navbar__mobile-list {
           display: flex;
           flex-direction: column;
-          gap: 0.25rem;
-          padding: 1rem 1.5rem 1.5rem;
-          background: var(--color-bg-secondary);
-          border-top: 1px solid var(--color-border);
+          gap: 2px;
         }
         .navbar__mobile-link {
-          padding: 12px 16px;
-          font-size: 1rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 14px;
+          font-size: 0.95rem;
           font-weight: 500;
           color: var(--color-text-secondary);
           border-radius: 8px;
-          transition: color 0.2s, background 0.2s;
+          transition: all 0.2s ease;
           text-decoration: none;
         }
-        .navbar__mobile-link:hover { color: var(--color-text); background: var(--color-surface-hover); }
-        @media (max-width: 1080px) { .navbar__links { display: none; } }
-        @media (max-width: 768px) {
+        .navbar__mobile-link:hover, .navbar__mobile-link--active {
+          color: var(--color-text);
+          background: var(--color-surface-hover);
+        }
+        .navbar__mobile-link--active {
+          color: #00D4FF;
+          font-weight: 600;
+          background: rgba(0, 212, 255, 0.08);
+        }
+        :global([data-theme="light"]) .navbar__mobile-link {
+          color: #475569;
+        }
+        :global([data-theme="light"]) .navbar__mobile-link:hover,
+        :global([data-theme="light"]) .navbar__mobile-link--active {
+          color: #0F172A;
+          background: rgba(15, 23, 42, 0.05);
+        }
+        :global([data-theme="light"]) .navbar__mobile-link--active {
+          color: #0284C7;
+          background: rgba(2, 132, 199, 0.08);
+        }
+
+        .navbar__mobile-cta-wrap {
+          margin-top: 0.75rem;
+          padding-top: 0.75rem;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        :global([data-theme="light"]) .navbar__mobile-cta-wrap {
+          border-top-color: rgba(15, 23, 42, 0.08);
+        }
+        .navbar__mobile-cta {
+          display: flex;
+          width: 100%;
+          justify-content: center;
+          text-align: center;
+          padding: 12px;
+          font-size: 0.95rem;
+          box-sizing: border-box;
+        }
+
+        @media (max-width: 1024px) {
+          .navbar__links { display: none; }
           .navbar__cta { display: none; }
           .navbar__hamburger { display: flex; }
+        }
+
+        @media (max-width: 640px) {
+          .navbar__logo-sub { display: none; }
+          .theme-label { display: none; }
+          .theme-toggle-btn {
+            padding: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+          }
+          .theme-toggle-btn--mobile {
+            width: auto;
+            height: auto;
+            padding: 6px 12px;
+            border-radius: 999px;
+          }
+          .theme-toggle-btn--mobile .theme-label {
+            display: inline;
+          }
+          .navbar__inner {
+            gap: 0.5rem;
+          }
+          .navbar__actions {
+            gap: 0.5rem;
+          }
+          .navbar__logo-text {
+            font-size: 1.05rem;
+          }
         }
       `}</style>
     </header>
   );
 }
+
