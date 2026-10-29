@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 import { parseGoogleMapsEmbedUrl, parseGoogleMapsDirectLink } from '@/lib/mapUtils';
+import ScrollReveal3D from '@/components/ScrollReveal3D';
+import SpringElasticPhysics3D from '@/components/physics/SpringElasticPhysics3D';
 
 export default function ContactSection() {
   const { data, refreshData } = useSiteData();
@@ -10,9 +12,9 @@ export default function ContactSection() {
     instagram: 'https://instagram.com/deepmindsoft',
     github: 'https://github.com/deepmindsoft',
     tiktok: 'https://tiktok.com/@deepmindsoft',
-    email: 'contact@deepmindsoft.com',
-    phone: '+880 1700-000000',
-    address: 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+    email: 'contact.deepmindsoft@yahoo.com',
+    phone: '+8801889329301',
+    address: 'Avenue 5,Road 7,House 465,GF,Mirpur DOHS, Dhaka, Bangladesh',
     timezone: 'Asia/Dhaka (UTC+6)',
   };
 
@@ -62,32 +64,43 @@ export default function ContactSection() {
   ].filter(Boolean) as Array<{ name: string; url: string; label: string; icon: string }>;
 
   return (
-    <section id="contact" className="section-padding" style={{ background: 'var(--color-bg)', position: 'relative' }}>
-      <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <div className="section-badge" style={{ display: 'inline-flex' }}>Connect With Us</div>
-          <h2 className="section-title">
-            Let's Build Something <span className="gradient-text">Great Together</span>
-          </h2>
-          <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Get in touch with deepmind soft engineers in Dhaka, Bangladesh. We respond to all project inquiries within 24 business hours.
-          </p>
-        </div>
+    <section id="contact" className="section-padding contact-3d-section" style={{ background: 'var(--color-bg)', position: 'relative', overflow: 'hidden' }}>
+      {/* 3D Spring & Elastic Physics */}
+      <SpringElasticPhysics3D opacity={0.65} />
+
+      {/* 3D background shapes */}
+      <div className="contact__3d-orb contact__3d-orb-1" />
+      <div className="contact__3d-orb contact__3d-orb-2" />
+      <div className="contact__3d-ring" />
+
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        <ScrollReveal3D direction="zoom" delay={0}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div className="section-badge" style={{ display: 'inline-flex' }}>Connect With Us</div>
+            <h2 className="section-title">
+              Let's Build Something <span className="gradient-text">Great Together</span>
+            </h2>
+            <p className="section-subtitle" style={{ margin: '0 auto' }}>
+              Get in touch with deepmind soft engineers in Dhaka, Bangladesh. We respond to all project inquiries within 24 business hours.
+            </p>
+          </div>
+        </ScrollReveal3D>
 
         <div className="contact__layout">
           {/* Left: Contact Info & Map */}
-          <div className="contact__info">
-            <div className="contact__cards">
-              <div className="contact-card glass-card">
-                <span className="contact-card__icon">📍</span>
-                <div>
-                  <h4 className="contact-card__title">Headquarters Office</h4>
-                  <p className="contact-card__text">
-                    {companySocials.address || 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh'}
-                  </p>
-                  <span className="contact-card__badge">Time Zone: {companySocials.timezone || 'UTC +6 (BST)'}</span>
+          <ScrollReveal3D direction="left" delay={0.15}>
+            <div className="contact__info">
+              <div className="contact__cards">
+                <div className="contact-card glass-card contact-card--3d">
+                  <span className="contact-card__icon">📍</span>
+                  <div>
+                    <h4 className="contact-card__title">Headquarters Office</h4>
+                    <p className="contact-card__text">
+                      {companySocials.address || 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh'}
+                    </p>
+                    <span className="contact-card__badge">Time Zone: {companySocials.timezone || 'UTC +6 (BST)'}</span>
+                  </div>
                 </div>
-              </div>
 
               <div className="contact-card glass-card">
                 <span className="contact-card__icon">✉️</span>
@@ -111,7 +124,7 @@ export default function ContactSection() {
                 <div>
                   <h4 className="contact-card__title">Phone & WhatsApp Support</h4>
                   <p className="contact-card__text">
-                    <strong>Hotline:</strong> {companySocials.phone || '+880 1700-000000'}<br />
+                    <strong>Hotline:</strong> {companySocials.phone || '+8801889329301'}<br />
                     {(companySocials as any).whatsapp && (
                       <>
                         <strong>WhatsApp:</strong> {(companySocials as any).whatsapp}<br />
@@ -170,9 +183,11 @@ export default function ContactSection() {
               />
             </div>
           </div>
+        </ScrollReveal3D>
 
-          {/* Right: Project Inquiry Form */}
-          <div className="contact__form-wrap glass-card">
+        {/* Right: Project Inquiry Form */}
+        <ScrollReveal3D direction="right" delay={0.25}>
+          <div className="contact__form-wrap glass-card contact__form-wrap--3d">
             {submitted ? (
               <div className="contact__success">
                 <div className="success-icon">✓</div>
@@ -307,15 +322,49 @@ export default function ContactSection() {
               </form>
             )}
           </div>
+        </ScrollReveal3D>
         </div>
       </div>
 
       <style jsx>{`
+        .contact-3d-section {
+          perspective: 1200px;
+        }
+        .contact__3d-orb {
+          position: absolute;
+          border-radius: 50%;
+          pointer-events: none;
+        }
+        .contact__3d-orb-1 {
+          width: 500px; height: 500px;
+          top: -100px; left: -100px;
+          background: radial-gradient(circle, rgba(108,99,255,0.08) 0%, transparent 70%);
+        }
+        .contact__3d-orb-2 {
+          width: 400px; height: 400px;
+          bottom: -50px; right: -50px;
+          background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+        }
+        .contact__3d-ring {
+          position: absolute;
+          top: 25%; right: 4%;
+          width: 160px; height: 160px;
+          border: 1.5px dashed rgba(108,99,255,0.25);
+          border-radius: 50%;
+          pointer-events: none;
+          animation: contactSpin3D 24s linear infinite;
+        }
+        @keyframes contactSpin3D {
+          from { transform: perspective(800px) rotateX(45deg) rotateZ(0deg); }
+          to { transform: perspective(800px) rotateX(45deg) rotateZ(360deg); }
+        }
+
         .contact__layout {
           display: grid;
           grid-template-columns: 1fr 1.25fr;
           gap: 3rem;
           align-items: start;
+          perspective: 1000px;
         }
         .contact__info {
           display: flex;
@@ -328,10 +377,30 @@ export default function ContactSection() {
           gap: 1rem;
         }
         .contact-card {
-          padding: 1.5rem;
+          padding: 1.75rem;
           display: flex;
           align-items: flex-start;
           gap: 1.25rem;
+          background: rgba(15, 23, 42, 0.65);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: 16px;
+        }
+        .contact-card--3d {
+          transform-style: preserve-3d;
+          transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s, border-color 0.3s;
+        }
+        .contact-card--3d:hover {
+          transform: translateY(-5px) rotateX(4deg) scale(1.02);
+          box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 20px rgba(108,99,255,0.15);
+          border-color: rgba(108,99,255,0.4);
+        }
+        .contact__form-wrap--3d {
+          transform-style: preserve-3d;
+          transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s, border-color 0.3s;
+        }
+        .contact__form-wrap--3d:hover {
+          box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.15);
+          border-color: rgba(0,212,255,0.4);
         }
         .contact-card__icon {
           font-size: 1.75rem;

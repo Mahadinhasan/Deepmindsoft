@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useMemo } from 'react';
 import { useSiteData } from '@/lib/DataContext';
+import ThreeD3DBackground from '@/components/ThreeD3DBackground';
 
 const DEFAULT_BADGES = ['Next.js', 'React', 'Node.js', 'Flutter', 'AWS', 'Python', 'PostgreSQL', 'bKash API'];
 
@@ -18,29 +19,26 @@ export default function HeroSection() {
     secondaryCtaText: 'View Our Work',
     secondaryCtaLink: '#portfolio',
     stats: [
-      { num: '500+', label: 'Projects Done' },
-      { num: '200+', label: 'Happy Clients' },
-      { num: '98%', label: 'Satisfaction' },
-      { num: '10+', label: 'Years Experience' },
+      { num: '50+', label: 'Projects Done' },
+      { num: '20+', label: 'Happy Clients' },
+      { num: '2023', label: 'Established in Dhaka' },
     ],
     techBadges: DEFAULT_BADGES,
     mockup: {
       title: 'Deepmind soft — Enterprise ERP (BDT)',
       kpis: [
-        { label: 'Monthly Revenue', val: '৳ 2.8 Cr', change: '+18%' },
         { label: 'Active Projects', val: '142', change: '+12%' },
         { label: 'Engineers', val: '100+', change: '+25%' },
       ],
-      showcaseProjects: ['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS'],
+      showcaseProjects: ['ISPBOSS ERP', 'CarePoint Healthcare ERP', 'DeshiBazar App', 'SkillUp LMS'],
     },
   };
 
   const techBadges = useMemo(() => hero.techBadges || DEFAULT_BADGES, [hero.techBadges]);
   const statsList = useMemo(() => hero.stats || [
-    { num: '500+', label: 'Projects Done' },
-    { num: '200+', label: 'Happy Clients' },
-    { num: '98%', label: 'Satisfaction' },
-    { num: '10+', label: 'Years Experience' },
+    { num: '50+', label: 'Projects Done' },
+    { num: '20+', label: 'Happy Clients' },
+    { num: '2023', label: 'Established in Dhaka' },
   ], [hero.stats]);
 
   useEffect(() => {
@@ -61,8 +59,8 @@ export default function HeroSection() {
         <div className="aurora-blob aurora-blob-3" />
       </div>
 
-      {/* Grid overlay */}
-      <div className="hero__grid-overlay" />
+      {/* 3D Interactive Background Geometry */}
+      <ThreeD3DBackground />
 
       <div className="container hero__content">
         <div className="hero__left">
@@ -103,44 +101,69 @@ export default function HeroSection() {
         </div>
 
         <div className="hero__right">
-          {/* Dashboard Mockup */}
-          <div className="hero__mockup">
-            <div className="mockup__header">
-              <div className="mockup__dots">
-                <span className="dot dot-red" />
-                <span className="dot dot-yellow" />
-                <span className="dot dot-green" />
+          {/* 3D Orbit Rings around mockup */}
+          <div className="hero__3d-scene">
+            <div className="orbit-ring orbit-ring-1" />
+            <div className="orbit-ring orbit-ring-2" />
+            <div className="orbit-ring orbit-ring-3" />
+
+            {/* Dashboard Mockup - 3D floating */}
+            <div className="hero__mockup hero__mockup--3d">
+              <div className="mockup__header">
+                <div className="mockup__dots">
+                  <span className="dot dot-red" />
+                  <span className="dot dot-yellow" />
+                  <span className="dot dot-green" />
+                </div>
+                <span className="mockup__title">{hero.mockup?.title || 'Deepmind soft — Enterprise ERP (BDT)'}</span>
               </div>
-              <span className="mockup__title">{hero.mockup?.title || 'Deepmind soft — Enterprise ERP (BDT)'}</span>
+              <div className="mockup__body">
+                <div className="mockup__kpis">
+                  {(hero.mockup?.kpis || [
+                    { label: 'Active Projects', val: '50+', change: '+12%' },
+                    { label: 'Engineers', val: '20+', change: '+25%' },
+                  ])
+                    .filter((k: any) => !k.label?.toLowerCase().includes('revenue'))
+                    .map((k: any) => (
+                    <div key={k.label} className="mockup__kpi">
+                      <span className="mockup__kpi-label">{k.label}</span>
+                      <span className="mockup__kpi-val">{k.val}</span>
+                      <span className="mockup__kpi-badge up">↑ {k.change || '15%'}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mockup__chart">
+                  {[60, 80, 55, 90, 70, 95, 85, 100, 75, 110, 90, 120].map((h, i) => (
+                    <div key={i} className="mockup__bar" style={{ height: `${h * 0.7}px`, animationDelay: `${i * 0.06}s` }} />
+                  ))}
+                </div>
+                <div className="mockup__rows">
+                  {(hero.mockup?.showcaseProjects || ['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS']).map((p: string, i: number) => (
+                    <div key={p} className="mockup__row">
+                      <div className="mockup__row-dot" style={{ background: ['#6C63FF','#00D4FF','#10B981','#F59E0B'][i % 4] }} />
+                      <span>{p}</span>
+                      <span className="mockup__row-status">Live (UTC+6)</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="mockup__body">
-              <div className="mockup__kpis">
-                {(hero.mockup?.kpis || [
-                  { label: 'Monthly Revenue', val: '৳ 2.8 Cr', change: '+18%' },
-                  { label: 'Active Projects', val: '142', change: '+12%' },
-                  { label: 'Engineers', val: '100+', change: '+25%' },
-                ]).map((k: any) => (
-                  <div key={k.label} className="mockup__kpi">
-                    <span className="mockup__kpi-label">{k.label}</span>
-                    <span className="mockup__kpi-val">{k.val}</span>
-                    <span className="mockup__kpi-badge up">↑ {k.change || '15%'}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mockup__chart">
-                {[60, 80, 55, 90, 70, 95, 85, 100, 75, 110, 90, 120].map((h, i) => (
-                  <div key={i} className="mockup__bar" style={{ height: `${h * 0.7}px`, animationDelay: `${i * 0.06}s` }} />
-                ))}
-              </div>
-              <div className="mockup__rows">
-                {(hero.mockup?.showcaseProjects || ['CarePoint Healthcare ERP', 'ApexFin CRM', 'DeshiBazar App', 'SkillUp LMS']).map((p: string, i: number) => (
-                  <div key={p} className="mockup__row">
-                    <div className="mockup__row-dot" style={{ background: ['#6C63FF','#00D4FF','#10B981','#F59E0B'][i % 4] }} />
-                    <span>{p}</span>
-                    <span className="mockup__row-status">Live (UTC+6)</span>
-                  </div>
-                ))}
-              </div>
+
+            {/* Floating 3D mini cards */}
+            <div className="hero__mini-card hero__mini-card-1 glass-card">
+              <div style={{ fontSize: '1.2rem', marginBottom: '4px' }}>🚀</div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>500+ Projects</div>
+              <div style={{ fontSize: '0.65rem', color: '#64748B' }}>Delivered</div>
+            </div>
+            <div className="hero__mini-card hero__mini-card-2 glass-card">
+              <div style={{ fontSize: '1.2rem', marginBottom: '4px' }}>⭐</div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>98% Rating</div>
+              <div style={{ fontSize: '0.65rem', color: '#64748B' }}>Client Satisfaction</div>
+            </div>
+            <div className="hero__mini-card hero__mini-card-3 glass-card">
+              <div style={{ fontSize: '1.2rem', marginBottom: '4px' }}>⚡</div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>99.9% Uptime</div>
+              <div style={{ fontSize: '0.65rem', color: '#64748B' }}>Platform SLA</div>
             </div>
           </div>
 
@@ -161,6 +184,7 @@ export default function HeroSection() {
             ))}
           </div>
         </div>
+
       </div>
 
       <div className="hero__scroll-hint">
@@ -176,16 +200,6 @@ export default function HeroSection() {
           align-items: center;
           overflow: hidden;
           padding: 8rem 0 4rem;
-        }
-        .hero__grid-overlay {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-          background-size: 60px 60px;
-          pointer-events: none;
-          mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
         }
         .hero__content {
           position: relative;
@@ -236,19 +250,118 @@ export default function HeroSection() {
         .hero__stat-num { font-size: 1.5rem; font-weight: 800; }
         .hero__stat-label { font-size: 0.8rem; color: #64748B; font-weight: 500; }
 
-        /* Mockup */
+        /* Mockup 3D Scene */
         .hero__right {
           position: relative;
         }
-        .hero__mockup {
+        .hero__3d-scene {
+          position: relative;
+          perspective: 1200px;
+          perspective-origin: 50% 50%;
+        }
+        .hero__mockup--3d {
           background: rgba(255,255,255,0.03);
           border: 1px solid rgba(255,255,255,0.1);
           border-radius: 16px;
           overflow: hidden;
           backdrop-filter: blur(20px);
           box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 80px rgba(0,212,255,0.12);
-          animation: float 6s ease-in-out infinite;
+          animation: float3dMockup 6s ease-in-out infinite;
+          transform-style: preserve-3d;
+          position: relative;
+          z-index: 2;
         }
+        @keyframes float3dMockup {
+          0%   { transform: translateY(0px) rotateX(2deg) rotateY(-3deg); box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 80px rgba(0,212,255,0.12); }
+          25%  { transform: translateY(-8px) rotateX(3deg) rotateY(-1deg); }
+          50%  { transform: translateY(-14px) rotateX(1deg) rotateY(2deg); box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 100px rgba(108,99,255,0.2); }
+          75%  { transform: translateY(-6px) rotateX(2deg) rotateY(3deg); }
+          100% { transform: translateY(0px) rotateX(2deg) rotateY(-3deg); box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 80px rgba(0,212,255,0.12); }
+        }
+
+        /* Orbit Rings */
+        .orbit-ring {
+          position: absolute;
+          border-radius: 50%;
+          border: 1px solid rgba(108,99,255,0.25);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .orbit-ring-1 {
+          width: 120%; height: 120%;
+          top: -10%; left: -10%;
+          border-color: rgba(108,99,255,0.2);
+          animation: orbitSpin1 12s linear infinite;
+          transform-style: preserve-3d;
+          transform: rotateX(70deg);
+        }
+        .orbit-ring-2 {
+          width: 140%; height: 140%;
+          top: -20%; left: -20%;
+          border-color: rgba(0,212,255,0.15);
+          animation: orbitSpin2 18s linear infinite;
+          transform-style: preserve-3d;
+          transform: rotateX(75deg) rotateZ(30deg);
+        }
+        .orbit-ring-3 {
+          width: 160%; height: 160%;
+          top: -30%; left: -30%;
+          border-color: rgba(255,107,157,0.1);
+          animation: orbitSpin3 24s linear infinite;
+          transform-style: preserve-3d;
+          transform: rotateX(80deg) rotateZ(60deg);
+        }
+        @keyframes orbitSpin1 {
+          from { transform: rotateX(70deg) rotateZ(0deg); }
+          to   { transform: rotateX(70deg) rotateZ(360deg); }
+        }
+        @keyframes orbitSpin2 {
+          from { transform: rotateX(75deg) rotateZ(30deg); }
+          to   { transform: rotateX(75deg) rotateZ(390deg); }
+        }
+        @keyframes orbitSpin3 {
+          from { transform: rotateX(80deg) rotateZ(60deg); }
+          to   { transform: rotateX(80deg) rotateZ(420deg); }
+        }
+
+        /* Floating mini cards */
+        .hero__mini-card {
+          position: absolute;
+          padding: 10px 14px;
+          border-radius: 12px;
+          text-align: center;
+          z-index: 5;
+          min-width: 100px;
+          backdrop-filter: blur(20px);
+        }
+        .hero__mini-card-1 {
+          top: -20px; left: -30px;
+          animation: floatCard1 5s ease-in-out infinite;
+          border-color: rgba(108,99,255,0.3);
+        }
+        .hero__mini-card-2 {
+          top: 30%; right: -35px;
+          animation: floatCard2 6s ease-in-out infinite 1s;
+          border-color: rgba(0,212,255,0.3);
+        }
+        .hero__mini-card-3 {
+          bottom: 10px; left: -20px;
+          animation: floatCard3 7s ease-in-out infinite 2s;
+          border-color: rgba(16,185,129,0.3);
+        }
+        @keyframes floatCard1 {
+          0%, 100% { transform: translateY(0) rotateZ(-2deg); }
+          50%       { transform: translateY(-12px) rotateZ(2deg); }
+        }
+        @keyframes floatCard2 {
+          0%, 100% { transform: translateY(0) rotateZ(3deg); }
+          50%       { transform: translateY(-16px) rotateZ(-1deg); }
+        }
+        @keyframes floatCard3 {
+          0%, 100% { transform: translateY(0) rotateZ(-1deg); }
+          50%       { transform: translateY(-10px) rotateZ(3deg); }
+        }
+
         .mockup__header {
           display: flex;
           align-items: center;
@@ -361,6 +474,7 @@ export default function HeroSection() {
           .hero { min-height: auto; padding: 7rem 0 4rem; }
         }
       `}</style>
+
     </section>
   );
 }

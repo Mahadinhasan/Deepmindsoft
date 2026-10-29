@@ -906,12 +906,12 @@
     "instagram": "https://instagram.com/deepmindsoft",
     "github": "https://github.com/deepmindsoft",
     "tiktok": "https://tiktok.com/@deepmindsoft",
-    "email": "contact@deepmindsoft.com",
+    "email": "contact.deepmindsoft@yahoo.com",
     "phone": "01889329301",
     "address": "House 465, Road 07, Avenue, Mirpur DOHS, Dhaka 1216, Bangladesh",
     "timezone": "Asia/Dhaka (UTC+6)",
-    "careersEmail": "hr@deepmindsoft.com",
-    "supportEmail": "support@deepmindsoft.com",
+    "careersEmail": "contact.deepmindsoft@yahoo.com",
+    "supportEmail": "contact.deepmindsoft@yahoo.com",
     "whatsapp": "01889329301",
     "officeHours": "Sun–Thu: 10:00 AM – 6:00 PM (BST)",
     "linkedin": "https://linkedin.com/company/deepmindsoft",
@@ -1005,19 +1005,19 @@
       "title": "Deepmind soft — Enterprise ERP (BDT)",
       "kpis": [
         {
-          "label": "Monthly Revenue",
-          "val": "1Lake",
-          "change": "+18%"
-        },
-        {
           "label": "Active Projects",
-          "val": "10+",
+          "val": "142+",
           "change": "+12%"
         },
         {
           "label": "Engineers",
-          "val": "10+",
+          "val": "100+",
           "change": "+25%"
+        },
+        {
+          "label": "Uptime SLA",
+          "val": "99.99%",
+          "change": "+0.1%"
         }
       ],
       "showcaseProjects": [

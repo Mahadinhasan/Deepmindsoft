@@ -618,3 +618,27 @@ img {
   .section-title { font-size: 1.75rem; }
   .section-subtitle { font-size: 1rem; }
 }
+
+/* ─── 3D Utilities & Perspective ───────────────────────────────────────────── */
+.preserve-3d {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+}
+
+.tilt-3d:hover {
+  transform: translateY(-8px) rotateX(4deg) rotateY(-3deg) scale(1.02);
+}
+

@@ -171,7 +171,7 @@ export default function SettingsManager() {
                 <input
                   type="email"
                   required
-                  placeholder="contact@deepmindsoft.com"
+                  placeholder="contact.deepmindsoft@yahoo.com"
                   value={companyForm.email}
                   onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
                 />
@@ -189,7 +189,7 @@ export default function SettingsManager() {
                 <label>Customer Support Email</label>
                 <input
                   type="email"
-                  placeholder="support@deepmindsoft.com"
+                  placeholder="contact.deepmindsoft@yahoo.com"
                   value={companyForm.supportEmail}
                   onChange={(e) => setCompanyForm({ ...companyForm, supportEmail: e.target.value })}
                 />

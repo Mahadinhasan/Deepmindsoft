@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useSiteData } from '@/lib/DataContext';
+import ScrollReveal3D from '@/components/ScrollReveal3D';
+import FractureDestruction3D from '@/components/physics/FractureDestruction3D';
 
 export default function NewsletterSection() {
   const { refreshData } = useSiteData();
@@ -29,78 +31,120 @@ export default function NewsletterSection() {
 
 
   return (
-    <section id="newsletter" className="newsletter-section">
+    <section id="newsletter" className="newsletter-section newsletter-3d-section" style={{ position: 'relative', overflow: 'hidden' }}>
+      {/* 3D Fracture & Destruction Physics */}
+      <FractureDestruction3D opacity={0.65} />
+
       <div className="newsletter__glow" />
-      <div className="container">
-        <div className="newsletter__box glass-card">
-          <div className="newsletter__content">
-            <span className="newsletter__badge">⚡ deepmind soft Engineering Digest</span>
-            <h2 className="newsletter__title">
-              Stay Ahead of the <span className="gradient-text">Tech Curve</span>
-            </h2>
-            <p className="newsletter__desc">
-              Get our weekly curated digest of enterprise architecture patterns, Next.js performance optimizations, and AI development strategies. Read by 18,000+ tech leaders in Asia & worldwide.
-            </p>
+      <div className="newsletter__3d-ring newsletter__3d-ring-1" />
+      <div className="newsletter__3d-ring newsletter__3d-ring-2" />
 
-            {status === 'success' ? (
-              <div className="newsletter__success">
-                <span className="success-badge">✓ You are subscribed!</span>
-                <p className="success-sub">Check your inbox for our latest enterprise engineering whitepaper.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="newsletter__form">
-                <input
-                  id="newsletter-email-input"
-                  type="email"
-                  required
-                  placeholder="Enter your work email..."
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="newsletter__input"
-                  disabled={status === 'loading'}
-                />
-                <button
-                  id="newsletter-submit-btn"
-                  type="submit"
-                  className="btn-primary newsletter__btn"
-                  disabled={status === 'loading'}
-                >
-                  {status === 'loading' ? 'Subscribing...' : 'Subscribe Free'}
-                </button>
-              </form>
-            )}
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        <ScrollReveal3D direction="zoom" delay={0}>
+          <div className="newsletter__box glass-card newsletter__box--3d">
+            <div className="newsletter__content">
+              <span className="newsletter__badge">⚡ deepmind soft Engineering Digest</span>
+              <h2 className="newsletter__title">
+                Stay Ahead of the <span className="gradient-text">Tech Curve</span>
+              </h2>
+              <p className="newsletter__desc">
+                Get our weekly curated digest of enterprise architecture patterns, Next.js performance optimizations, and AI development strategies. Read by 18,000+ tech leaders in Asia & worldwide.
+              </p>
 
-            <p className="newsletter__disclaimer">
-              🔒 Zero spam. Unsubscribe anytime with one click. Sent from Dhaka, Bangladesh (UTC+6).
-            </p>
+              {status === 'success' ? (
+                <div className="newsletter__success">
+                  <span className="success-badge">✓ You are subscribed!</span>
+                  <p className="success-sub">Check your inbox for our latest enterprise engineering whitepaper.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="newsletter__form">
+                  <input
+                    id="newsletter-email-input"
+                    type="email"
+                    required
+                    placeholder="Enter your work email..."
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="newsletter__input"
+                    disabled={status === 'loading'}
+                  />
+                  <button
+                    id="newsletter-submit-btn"
+                    type="submit"
+                    className="btn-primary newsletter__btn"
+                    disabled={status === 'loading'}
+                  >
+                    {status === 'loading' ? 'Subscribing...' : 'Subscribe Free'}
+                  </button>
+                </form>
+              )}
+
+              <p className="newsletter__disclaimer">
+                🔒 Zero spam. Unsubscribe anytime with one click. Sent from Dhaka, Bangladesh (UTC+6).
+              </p>
+            </div>
           </div>
-        </div>
+        </ScrollReveal3D>
       </div>
 
       <style jsx>{`
+        .newsletter-3d-section {
+          perspective: 1200px;
+        }
         .newsletter-section {
           padding: 3rem 0 6rem;
           background: var(--color-bg);
           position: relative;
           overflow: hidden;
         }
+        .newsletter__3d-ring {
+          position: absolute;
+          border-radius: 50%;
+          border: 1.5px dashed rgba(0, 212, 255, 0.25);
+          pointer-events: none;
+        }
+        .newsletter__3d-ring-1 {
+          width: 300px; height: 300px;
+          top: -80px; left: -80px;
+          animation: nlSpin3D 22s linear infinite;
+        }
+        .newsletter__3d-ring-2 {
+          width: 200px; height: 200px;
+          bottom: -60px; right: -60px;
+          border-color: rgba(108, 99, 255, 0.25);
+          animation: nlSpin3D 18s linear infinite reverse;
+        }
+        @keyframes nlSpin3D {
+          from { transform: perspective(800px) rotateX(60deg) rotateZ(0deg); }
+          to { transform: perspective(800px) rotateX(60deg) rotateZ(360deg); }
+        }
         .newsletter__glow {
           position: absolute;
           top: 50%;
           left: 50%;
           transform: translate(-50%, -50%);
-          width: 700px;
-          height: 350px;
+          width: 800px;
+          height: 400px;
           background: radial-gradient(ellipse, rgba(0, 212, 255, 0.12) 0%, transparent 70%);
           pointer-events: none;
         }
         .newsletter__box {
-          padding: 4rem 2rem;
+          padding: 4.5rem 2.5rem;
           text-align: center;
           position: relative;
           border-color: rgba(0, 212, 255, 0.3);
-          background: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, rgba(108, 99, 255, 0.03) 100%);
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(0, 212, 255, 0.1);
+          background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, rgba(108, 99, 255, 0.04) 100%);
+          border-radius: 28px;
+          box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5), 0 0 50px rgba(0, 212, 255, 0.12);
+        }
+        .newsletter__box--3d {
+          transform-style: preserve-3d;
+          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s, border-color 0.3s;
+        }
+        .newsletter__box--3d:hover {
+          transform: translateY(-8px) rotateX(3deg) scale(1.01);
+          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 212, 255, 0.2);
+          border-color: rgba(0, 212, 255, 0.6);
         }
         .newsletter__content {
           max-width: 600px;

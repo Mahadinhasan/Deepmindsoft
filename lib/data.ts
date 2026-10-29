@@ -481,12 +481,12 @@ export const benefits = [
 
 // ─── Social & Contact Information ─────────────────────────────────────────────
 export const companySocials = {
-  email: "contact@deepmindsoft.com",
+  email: "contact.deepmindsoft@yahoo.com",
   careersEmail: "hr@deepmindsoft.com",
   supportEmail: "support@deepmindsoft.com",
-  phone: "+880 1700-000000",
-  whatsapp: "+880 1700-000000",
-  address: "House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh",
+  phone: "+8801889329301",
+  whatsapp: "+8801889329301",
+  address: "Avenue 5,Road 7,House 465,GF,Mirpur DOHS, Dhaka, Bangladesh",
   officeHours: "Sun–Thu: 9:00 AM – 6:00 PM (BST)",
   timezone: "Asia/Dhaka (UTC+6)",
   facebook: "https://facebook.com/deepmindsoft",
@@ -520,9 +520,9 @@ export const heroContent = {
   mockup: {
     title: "Deepmind soft — Enterprise ERP (BDT)",
     kpis: [
-      { label: "Monthly Revenue", val: "৳ 2.8 Cr", change: "+18%" },
       { label: "Active Projects", val: "142", change: "+12%" },
       { label: "Engineers", val: "100+", change: "+25%" },
+      { label: "Uptime SLA", val: "99.99%", change: "+0.1%" },
     ],
     showcaseProjects: ["CarePoint Healthcare ERP", "ApexFin CRM", "DeshiBazar App", "SkillUp LMS"],
   },

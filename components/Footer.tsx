@@ -9,9 +9,9 @@ export default function Footer() {
     instagram: 'https://instagram.com/deepmindsoft',
     github: 'https://github.com/deepmindsoft',
     tiktok: 'https://tiktok.com/@deepmindsoft',
-    email: 'contact@deepmindsoft.com',
-    phone: '+880 1700-000000',
-    address: 'House 24, Road 11, Block D, Banani, Dhaka 1213, Bangladesh',
+    email: 'contact.deepmindsoft@yahoo.com',
+    phone: '+8801889329301',
+    address: 'Avenue 5,Road 7,House 465,GF,Mirpur DOHS, Dhaka, Bangladesh',
     timezone: 'Asia/Dhaka (UTC+6)',
   };
 
