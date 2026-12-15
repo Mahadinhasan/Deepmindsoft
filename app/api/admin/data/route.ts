@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, readDatabaseAsync, writeDatabase, getInitialSeedData, SiteDatabase } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync, getInitialSeedData, SiteDatabase } from '@/lib/db';
 import { isAuthorizedAdmin } from '@/lib/auth';
 
 export async function GET(request: Request) {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Collection name and item data are required' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const target = db[collection as keyof SiteDatabase];
 
     if (!Array.isArray(target)) {
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     }
 
     (target as any[]).unshift(item);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, item, data: db });
   } catch (error) {
@@ -73,18 +73,18 @@ export async function PUT(request: Request) {
     const body = await request.json();
     const { collection, id, item, singleData } = body;
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
     // Handle single object update (e.g., companySocials, heroContent)
     if (collection === 'companySocials' && singleData) {
       db.companySocials = { ...db.companySocials, ...singleData };
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, data: db.companySocials });
     }
 
     if (collection === 'heroContent' && singleData) {
       db.heroContent = { ...db.heroContent, ...singleData };
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, data: db.heroContent });
     }
 
@@ -111,7 +111,7 @@ export async function PUT(request: Request) {
     }
 
     (target as any[])[index] = { ...(target as any[])[index], ...item };
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, item: (target as any[])[index], data: db });
   } catch (error) {
@@ -135,7 +135,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Collection and id parameters required' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const target = db[collection];
 
     if (!Array.isArray(target)) {
@@ -157,7 +157,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: `Item with id '${id}' not found` }, { status: 404 });
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
     return NextResponse.json({ success: true, message: 'Deleted successfully', data: db });
   } catch (error) {
     console.error('Error deleting item:', error);
@@ -178,15 +178,15 @@ export async function PATCH(request: Request) {
     // Reset to default seed
     if (action === 'reset-seed') {
       const seed = getInitialSeedData();
-      writeDatabase(seed);
+      await writeDatabaseAsync(seed);
       return NextResponse.json({ success: true, message: 'Database reset to default seed', data: seed });
     }
 
     // Replace entire array in collection
     if (action === 'replace-collection' && collection && Array.isArray(items)) {
-      const db = readDatabase();
+      const db = await readDatabaseAsync();
       (db[collection as keyof SiteDatabase] as any) = items;
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, data: db });
     }
 

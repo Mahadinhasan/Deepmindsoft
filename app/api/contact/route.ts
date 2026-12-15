@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, Inquiry } from '@/lib/db';
-import { supabaseAdmin } from '@/lib/supabase';
+import { readDatabaseAsync, writeDatabaseAsync, insertInquiry, Inquiry } from '@/lib/db';
 
 export async function POST(request: Request) {
   try {
@@ -11,7 +10,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Name, email, and message are required' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const newInquiry: Inquiry = {
       id: `inq-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       name,
@@ -30,27 +29,8 @@ export async function POST(request: Request) {
     }
 
     db.inquiries.unshift(newInquiry);
-    writeDatabase(db);
-
-    // Also replicate directly to Supabase cloud inquiries table
-    (async () => {
-      try {
-        await supabaseAdmin.from('inquiries').insert({
-          id: newInquiry.id,
-          name: newInquiry.name,
-          email: newInquiry.email,
-          phone: newInquiry.phone || '',
-          company: newInquiry.company || '',
-          service: newInquiry.service || '',
-          budget: newInquiry.budget || '',
-          message: newInquiry.message,
-          status: newInquiry.status,
-          created_at: newInquiry.createdAt,
-        });
-      } catch {
-        // Silently continue if table not yet migrated
-      }
-    })();
+    await writeDatabaseAsync(db);
+    await insertInquiry(newInquiry);
 
     return NextResponse.json({
       success: true,

@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import { supabaseAdmin } from './supabase';
+import { Pool, PoolConfig } from 'pg';
+import { hashPassword } from './auth';
 import {
   services,
   industries,
@@ -46,7 +45,6 @@ export interface AdminCredentials {
   salt?: string;
 }
 
-
 export interface SiteDatabase {
   services: typeof services;
   industries: typeof industries;
@@ -71,8 +69,80 @@ export interface SiteDatabase {
   updatedAt: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
+const SITE_STORE_KEY = 'deepmind_main_data';
+
+const globalForPg = globalThis as unknown as {
+  __deepmindPgPool?: Pool;
+  __deepmindSchemaPromise?: Promise<void>;
+};
+
+function buildPoolConfig(): PoolConfig {
+  const useSsl = process.env.PGSSL === 'true';
+  const ssl = useSsl ? { rejectUnauthorized: false } : undefined;
+
+  if (process.env.DATABASE_URL) {
+    return {
+      connectionString: process.env.DATABASE_URL,
+      ssl,
+    };
+  }
+
+  return {
+    host: process.env.PGHOST || 'localhost',
+    port: Number(process.env.PGPORT || 5432),
+    user: process.env.PGUSER,
+    password: process.env.PGPASSWORD,
+    database: process.env.PGDATABASE,
+    ssl,
+  };
+}
+
+export function getPool(): Pool {
+  if (!globalForPg.__deepmindPgPool) {
+    globalForPg.__deepmindPgPool = new Pool(buildPoolConfig());
+  }
+  return globalForPg.__deepmindPgPool;
+}
+
+export async function ensureSchema(): Promise<void> {
+  if (!globalForPg.__deepmindSchemaPromise) {
+    const pool = getPool();
+    globalForPg.__deepmindSchemaPromise = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_store (
+          key TEXT PRIMARY KEY,
+          value JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS inquiries (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          phone TEXT DEFAULT '',
+          company TEXT DEFAULT '',
+          service TEXT DEFAULT '',
+          budget TEXT DEFAULT '',
+          message TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'new',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS subscribers (
+          id TEXT PRIMARY KEY,
+          email TEXT NOT NULL UNIQUE,
+          subscribed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+    })().catch((err) => {
+      globalForPg.__deepmindSchemaPromise = undefined;
+      throw err;
+    });
+  }
+  return globalForPg.__deepmindSchemaPromise;
+}
 
 export function getInitialSeedData(): SiteDatabase {
   return {
@@ -131,179 +201,165 @@ export function getInitialSeedData(): SiteDatabase {
         subscribedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
       },
     ],
-    admin: {
-      username: 'deepmind',
-      passwordHash: 'be9eeb2dd5fdfb37f353c80d3cbac214cbb9fd98fc58fa1af9695b9a7404433381f75b6510e170983f93d1772e942d6bdfe2f512e266eb1f37b239cd4209ed4d',
-      salt: 'bf2b36f8c1fe5a8dc8c5c157e7624cf7',
-    },
+    admin: (() => {
+      const adminUser = process.env.ADMIN_USERNAME || 'deepmind@gmail.com';
+      const adminPass = process.env.ADMIN_PASSWORD || '241320@';
+      const { hash, salt } = hashPassword(adminPass);
+      return {
+        username: adminUser,
+        passwordHash: hash,
+        salt,
+      };
+    })(),
     updatedAt: new Date().toISOString(),
   };
 }
 
+function mergeMissingSeedKeys(parsed: Partial<SiteDatabase>): { data: SiteDatabase; changed: boolean } {
+  const seed = getInitialSeedData();
+  let changed = false;
 
-export function readDatabase(): SiteDatabase {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+  for (const key of Object.keys(seed) as Array<keyof SiteDatabase>) {
+    if (parsed[key] === undefined) {
+      (parsed as Record<string, unknown>)[key] = seed[key];
+      changed = true;
     }
+  }
 
-    if (!fs.existsSync(DB_FILE)) {
-      const seed = getInitialSeedData();
-      fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), 'utf-8');
-      return seed;
-    }
-
-    const content = fs.readFileSync(DB_FILE, 'utf-8');
-    const parsed = JSON.parse(content);
-
-    // Merge any missing keys from initial seed if structure changes
-    const seed = getInitialSeedData();
-    let needsRewrite = false;
-    for (const key of Object.keys(seed) as Array<keyof SiteDatabase>) {
-      if (parsed[key] === undefined) {
-        (parsed as any)[key] = (seed as any)[key];
-        needsRewrite = true;
+  if (parsed.companySocials) {
+    for (const sKey of Object.keys(seed.companySocials) as Array<keyof typeof seed.companySocials>) {
+      if (parsed.companySocials[sKey] === undefined) {
+        (parsed.companySocials as Record<string, unknown>)[sKey] = seed.companySocials[sKey];
+        changed = true;
       }
     }
+  }
 
-    if (parsed.companySocials) {
-      for (const sKey of Object.keys(seed.companySocials) as Array<keyof typeof seed.companySocials>) {
-        if (parsed.companySocials[sKey] === undefined) {
-          (parsed.companySocials as any)[sKey] = (seed.companySocials as any)[sKey];
-          needsRewrite = true;
-        }
+  if (parsed.heroContent) {
+    for (const hKey of Object.keys(seed.heroContent) as Array<keyof typeof seed.heroContent>) {
+      if (parsed.heroContent[hKey] === undefined) {
+        (parsed.heroContent as Record<string, unknown>)[hKey] = seed.heroContent[hKey];
+        changed = true;
       }
     }
+  } else {
+    parsed.heroContent = JSON.parse(JSON.stringify(seed.heroContent));
+    changed = true;
+  }
 
-    if (parsed.heroContent) {
-      for (const hKey of Object.keys(seed.heroContent) as Array<keyof typeof seed.heroContent>) {
-        if (parsed.heroContent[hKey] === undefined) {
-          (parsed.heroContent as any)[hKey] = (seed.heroContent as any)[hKey];
-          needsRewrite = true;
-        }
-      }
-    } else {
-      parsed.heroContent = JSON.parse(JSON.stringify(seed.heroContent));
-      needsRewrite = true;
-    }
+  return { data: parsed as SiteDatabase, changed };
+}
 
-    if (needsRewrite) {
-      fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf-8');
-    }
+async function seedRelationalTables(data: SiteDatabase): Promise<void> {
+  const pool = getPool();
 
-    return parsed as SiteDatabase;
-  } catch (error) {
-    console.error('Error reading DB file, returning initial seed data:', error);
-    return getInitialSeedData();
+  for (const inq of data.inquiries || []) {
+    await pool.query(
+      `INSERT INTO inquiries (id, name, email, phone, company, service, budget, message, status, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        inq.id,
+        inq.name,
+        inq.email,
+        inq.phone || '',
+        inq.company || '',
+        inq.service || '',
+        inq.budget || '',
+        inq.message,
+        inq.status,
+        inq.createdAt,
+      ]
+    );
+  }
+
+  for (const sub of data.subscribers || []) {
+    await pool.query(
+      `INSERT INTO subscribers (id, email, subscribed_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO NOTHING`,
+      [sub.id, sub.email, sub.subscribedAt]
+    );
   }
 }
 
 export async function readDatabaseAsync(): Promise<SiteDatabase> {
   try {
-    const { data, error } = await supabaseAdmin
-      .from('site_store')
-      .select('value')
-      .eq('key', 'deepmind_main_data')
-      .single();
+    await ensureSchema();
+    const pool = getPool();
+    const res = await pool.query<{ value: Partial<SiteDatabase> }>(
+      'SELECT value FROM site_store WHERE key = $1 LIMIT 1',
+      [SITE_STORE_KEY]
+    );
 
-    if (!error && data?.value) {
-      try {
-        if (!fs.existsSync(DATA_DIR)) {
-          fs.mkdirSync(DATA_DIR, { recursive: true });
-        }
-        fs.writeFileSync(DB_FILE, JSON.stringify(data.value, null, 2), 'utf-8');
-      } catch {
-        // Continue with Supabase data
-      }
-      return data.value as SiteDatabase;
+    if (res.rows.length === 0) {
+      const seed = getInitialSeedData();
+      await writeDatabaseAsync(seed);
+      await seedRelationalTables(seed);
+      return seed;
     }
-  } catch {
-    // Continue with local file
+
+    const { data, changed } = mergeMissingSeedKeys(res.rows[0].value);
+    if (changed) {
+      await writeDatabaseAsync(data);
+    }
+    return data;
+  } catch (error) {
+    console.error('Error reading PostgreSQL database, returning initial seed data:', error);
+    return getInitialSeedData();
   }
-  return readDatabase();
 }
 
-export function writeDatabase(data: SiteDatabase): boolean {
+export async function writeDatabaseAsync(data: SiteDatabase): Promise<boolean> {
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
+    await ensureSchema();
+    const pool = getPool();
     data.updatedAt = new Date().toISOString();
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
 
-    // Asynchronously replicate to Supabase cloud if table exists
-    (async () => {
-      try {
-        await supabaseAdmin.from('site_store').upsert({
-          key: 'deepmind_main_data',
-          value: data,
-          updated_at: new Date().toISOString(),
-        });
-      } catch {
-        // Silently continue if Supabase table is not yet created
-      }
-    })();
+    await pool.query(
+      `INSERT INTO site_store (key, value, updated_at)
+       VALUES ($1, $2::jsonb, $3)
+       ON CONFLICT (key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
+      [SITE_STORE_KEY, JSON.stringify(data), data.updatedAt]
+    );
 
     return true;
   } catch (error) {
-    console.error('Error writing to DB file:', error);
+    console.error('Error writing to PostgreSQL database:', error);
     return false;
   }
 }
 
-export async function syncToSupabaseCloud(): Promise<{ success: boolean; message: string; details?: any }> {
-  try {
-    const localData = readDatabase();
-    const { error } = await supabaseAdmin.from('site_store').upsert({
-      key: 'deepmind_main_data',
-      value: localData,
-      updated_at: new Date().toISOString(),
-    });
-
-    if (error) {
-      return {
-        success: false,
-        message: `Supabase Table not ready: ${error.message}. Please run the schema SQL in Supabase SQL Editor.`,
-        details: error,
-      };
-    }
-
-    // Also sync inquiries if any
-    if (localData.inquiries?.length) {
-      try {
-        await supabaseAdmin.from('inquiries').upsert(
-          localData.inquiries.map((inq) => ({
-            id: inq.id,
-            name: inq.name,
-            email: inq.email,
-            phone: inq.phone || '',
-            company: inq.company || '',
-            service: inq.service || '',
-            budget: inq.budget || '',
-            message: inq.message,
-            status: inq.status,
-            created_at: inq.createdAt,
-          }))
-        );
-      } catch {}
-    }
-
-    // Also sync subscribers if any
-    if (localData.subscribers?.length) {
-      try {
-        await supabaseAdmin.from('subscribers').upsert(
-          localData.subscribers.map((s) => ({
-            id: s.id,
-            email: s.email,
-            subscribed_at: s.subscribedAt,
-          }))
-        );
-      } catch {}
-    }
-
-    return { success: true, message: 'Successfully synchronized all site data to Supabase Cloud!' };
-  } catch (err: any) {
-    return { success: false, message: err?.message || 'Failed to sync with Supabase Cloud' };
-  }
+export async function insertInquiry(inquiry: Inquiry): Promise<void> {
+  await ensureSchema();
+  const pool = getPool();
+  await pool.query(
+    `INSERT INTO inquiries (id, name, email, phone, company, service, budget, message, status, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     ON CONFLICT (id) DO NOTHING`,
+    [
+      inquiry.id,
+      inquiry.name,
+      inquiry.email,
+      inquiry.phone || '',
+      inquiry.company || '',
+      inquiry.service || '',
+      inquiry.budget || '',
+      inquiry.message,
+      inquiry.status,
+      inquiry.createdAt,
+    ]
+  );
 }
 
+export async function insertSubscriber(sub: Subscriber): Promise<void> {
+  await ensureSchema();
+  const pool = getPool();
+  await pool.query(
+    `INSERT INTO subscribers (id, email, subscribed_at)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (email) DO NOTHING`,
+    [sub.id, sub.email, sub.subscribedAt]
+  );
+}

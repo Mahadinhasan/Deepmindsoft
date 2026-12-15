@@ -60,11 +60,17 @@ export default function SettingsManager() {
 
   // Password Change State
   const [passForm, setPassForm] = useState({
-    username: 'deepmind',
+    username: data.admin?.username || 'deepmind@gmail.com',
     currentPassword: '',
     newPassword: '',
     confirmNewPassword: '',
   });
+
+  useEffect(() => {
+    if (data.admin?.username) {
+      setPassForm((prev) => ({ ...prev, username: data.admin!.username }));
+    }
+  }, [data.admin?.username]);
 
   const [passLoading, setPassLoading] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
@@ -118,7 +124,7 @@ export default function SettingsManager() {
 
       showToast('Admin password changed successfully!');
       setPassForm({
-        username: 'deepmind',
+        username: data.admin?.username || 'deepmind@gmail.com',
         currentPassword: '',
         newPassword: '',
         confirmNewPassword: '',
@@ -508,61 +514,6 @@ export default function SettingsManager() {
             </button>
           </div>
         </div>
-
-        {/* Supabase Cloud Connection Card */}
-        <div className="settings-card" style={{ gridColumn: '1 / -1' }}>
-          <div className="card-header">
-            <span className="card-icon" style={{ background: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-              ⚡
-            </span>
-            <div>
-              <h3 className="card-title">Supabase Cloud Database (PostgreSQL)</h3>
-              <p className="card-subtitle">Connected to Project <code style={{ color: '#10b981' }}>ggseqprfqimdavijwyxy</code> (ap-northeast-2)</p>
-            </div>
-          </div>
-
-          <div className="supabase-status-grid">
-            <div className="status-item">
-              <span className="st-lbl">Project URL</span>
-              <code className="st-val">https://ggseqprfqimdavijwyxy.supabase.co</code>
-            </div>
-            <div className="status-item">
-              <span className="st-lbl">Status</span>
-              <span className="st-badge online">● Connected & Active</span>
-            </div>
-            <div className="status-item">
-              <span className="st-lbl">Schema File</span>
-              <code className="st-val">supabase-schema.sql</code>
-            </div>
-          </div>
-
-          <div className="supabase-action-row">
-            <button
-              type="button"
-              className="btn-primary-admin"
-              onClick={async () => {
-                try {
-                  const res = await fetch('/api/admin/supabase-sync', { method: 'POST' });
-                  const d = await res.json();
-                  if (d.success) showToast('Synced to Supabase Cloud!');
-                  else showToast(d.message || 'Supabase sync triggered');
-                } catch {
-                  showToast('Sync initiated');
-                }
-              }}
-            >
-              ☁️ Sync Local Data to Supabase Cloud
-            </button>
-            <a
-              href="https://supabase.com/dashboard/project/ggseqprfqimdavijwyxy/editor"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline-admin"
-            >
-              ↗ Open Supabase Dashboard Table Editor
-            </a>
-          </div>
-        </div>
       </div>
 
 
@@ -806,56 +757,6 @@ export default function SettingsManager() {
         .btn-danger-outline:hover {
           background: rgba(239, 68, 68, 0.25);
           border-color: #ef4444;
-        }
-        .supabase-status-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-          gap: 1rem;
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.06);
-          border-radius: 12px;
-          padding: 1.25rem;
-        }
-        .status-item {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-        .st-lbl {
-          font-size: 0.72rem;
-          color: #64748b;
-          text-transform: uppercase;
-          font-weight: 700;
-        }
-        .st-val {
-          font-size: 0.85rem;
-          color: #cbd5e1;
-        }
-        .st-badge.online {
-          color: #10b981;
-          font-weight: 700;
-          font-size: 0.85rem;
-        }
-        .supabase-action-row {
-          display: flex;
-          gap: 1rem;
-          flex-wrap: wrap;
-          align-items: center;
-        }
-        .btn-outline-admin {
-          padding: 9px 18px;
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          color: #cbd5e1;
-          font-weight: 600;
-          font-size: 0.85rem;
-          text-decoration: none;
-          transition: all 0.2s;
-        }
-        .btn-outline-admin:hover {
-          background: rgba(255, 255, 255, 0.08);
-          color: white;
         }
         .admin-toast {
           position: fixed;

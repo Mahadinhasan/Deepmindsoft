@@ -8,8 +8,10 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://deepmindsoft.tech";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: "Deepmind soft | Technology You Can Trust — Enterprise Software Development",
   description:
     "Deepmind soft is a premier software development company in Dhaka, Bangladesh (Asia/Dhaka, UTC+6). We build enterprise custom software, ERP, CRM, SaaS, mobile apps, and e-commerce platforms. 200+ projects delivered.",
@@ -25,6 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Deepmind soft | Technology You Can Trust",
     description: "Enterprise custom software development, ERP, CRM, and cloud platforms from Dhaka, Bangladesh.",
+    url: siteUrl,
     type: "website",
     locale: "en_US",
     images: [

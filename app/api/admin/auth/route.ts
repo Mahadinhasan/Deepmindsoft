@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import {
   hashPassword,
   verifyPassword,
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { action, username, password, newPassword } = body;
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'admin-client';
     const rateLimitKey = `${ip}-${username || 'unknown'}`;
 
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       const { hash, salt } = hashPassword(newPassword);
       db.admin.passwordHash = hash;
       db.admin.salt = salt;
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       // Generate fresh token
       const token = createSessionToken(db.admin.username);
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
           const { hash, salt } = hashPassword(password);
           db.admin.passwordHash = hash;
           db.admin.salt = salt;
-          writeDatabase(db);
+          await writeDatabaseAsync(db);
         }
       }
     }
@@ -171,7 +171,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ authenticated: false, error: 'Unauthenticated' }, { status: 401 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     return NextResponse.json({
       authenticated: true,
       adminUsername: db.admin.username,
