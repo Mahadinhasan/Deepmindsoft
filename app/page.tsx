@@ -22,9 +22,87 @@ import CareersSection from '@/components/sections/CareersSection';
 import ContactSection from '@/components/sections/ContactSection';
 import NewsletterSection from '@/components/sections/NewsletterSection';
 
+import { services, faqs, companySocials } from '@/lib/data';
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.deepmindsoft.tech';
+
 export default function Home() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['Organization', 'ProfessionalService'],
+        '@id': `${siteUrl}/#organization`,
+        name: 'Deepmind soft',
+        url: siteUrl,
+        logo: `${siteUrl}/logo.png`,
+        image: `${siteUrl}/logo.png`,
+        slogan: 'Technology You Can Trust',
+        description:
+          'Enterprise custom software, ERP, CRM, SaaS, mobile app, and e-commerce development company in Dhaka, Bangladesh.',
+        email: companySocials.email,
+        telephone: companySocials.phone,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: companySocials.address,
+          addressLocality: 'Dhaka',
+          addressRegion: 'Dhaka',
+          addressCountry: 'BD',
+        },
+        areaServed: ['BD', 'Worldwide'],
+        sameAs: [
+          companySocials.facebook,
+          companySocials.instagram,
+          companySocials.linkedin,
+          companySocials.github,
+          companySocials.twitter,
+          companySocials.youtube,
+        ].filter(Boolean),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: 'Deepmind soft',
+        publisher: { '@id': `${siteUrl}/#organization` },
+        inLanguage: 'en-US',
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${siteUrl}/#services`,
+        name: 'Deepmind soft Services',
+        itemListElement: services.map((s, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Service',
+            name: s.title,
+            description: s.description,
+            provider: { '@id': `${siteUrl}/#organization` },
+          },
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${siteUrl}/#faq`,
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.a,
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar />
       {/* 1. Hero */}
       <HeroSection />
