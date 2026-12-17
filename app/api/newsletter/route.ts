@@ -1,46 +1,5 @@
-import { NextResponse } from 'next/server';
-import { readDatabaseAsync, writeDatabaseAsync, insertSubscriber, Subscriber } from '@/lib/db';
+import { proxyToFastApi } from '@/lib/fastapiProxy';
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { email } = body;
-
-    if (!email || !email.includes('@')) {
-      return NextResponse.json({ error: 'Valid email address required' }, { status: 400 });
-    }
-
-    const db = await readDatabaseAsync();
-    if (!Array.isArray(db.subscribers)) {
-      db.subscribers = [];
-    }
-
-    // Check if already subscribed
-    const exists = db.subscribers.some((s) => s.email.toLowerCase() === email.toLowerCase());
-    if (exists) {
-      return NextResponse.json({
-        success: true,
-        message: 'You are already subscribed to our newsletter updates!',
-      });
-    }
-
-    const newSub: Subscriber = {
-      id: `sub-${Date.now()}`,
-      email: email.trim().toLowerCase(),
-      subscribedAt: new Date().toISOString(),
-    };
-
-    db.subscribers.unshift(newSub);
-    await writeDatabaseAsync(db);
-    await insertSubscriber(newSub);
-
-    return NextResponse.json({
-      success: true,
-      message: 'Thank you for subscribing to Deepmind Soft updates!',
-      subscriber: newSub,
-    });
-  } catch (error) {
-    console.error('Newsletter submission error:', error);
-    return NextResponse.json({ error: 'Server error processing subscription' }, { status: 500 });
-  }
+  return proxyToFastApi(request, '/api/newsletter');
 }

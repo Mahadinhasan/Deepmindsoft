@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import AdminLogin from '@/components/admin/AdminLogin';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { apiUrl } from '@/lib/api';
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -10,7 +11,7 @@ export default function AdminPage() {
     // Strictly verify session token with server API
     const verifyServerSession = async () => {
       try {
-        const res = await fetch('/api/admin/auth', { cache: 'no-store' });
+        const res = await fetch(apiUrl('/api/admin/auth'), { cache: 'no-store', credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated) {
@@ -33,7 +34,7 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/admin/auth', { method: 'DELETE' });
+      await fetch(apiUrl('/api/admin/auth'), { method: 'DELETE', credentials: 'include' });
     } catch (e) {
       console.error(e);
     }

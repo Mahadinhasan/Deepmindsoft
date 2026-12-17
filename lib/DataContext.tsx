@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import * as initialStaticData from './data';
 import { SiteDatabase } from './db';
+import { apiUrl } from './api';
 
 type SafeSiteDatabase = Omit<SiteDatabase, 'admin'> & {
   admin?: { username: string };
@@ -65,7 +66,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/data', { cache: 'no-store' });
+      const res = await fetch(apiUrl('/api/admin/data'), { cache: 'no-store', credentials: 'include' });
       if (res.ok) {
         const json = await res.json();
         if (json.data) {
@@ -89,8 +90,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addItem = async (collection: string, item: any): Promise<boolean> => {
     try {
-      const res = await fetch('/api/admin/data', {
+      const res = await fetch(apiUrl('/api/admin/data'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection, item }),
       });
@@ -105,8 +107,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateItem = async (collection: string, id: string | number, item: any): Promise<boolean> => {
     try {
-      const res = await fetch('/api/admin/data', {
+      const res = await fetch(apiUrl('/api/admin/data'), {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection, id, item }),
       });
@@ -121,8 +124,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const deleteItem = async (collection: string, id: string | number): Promise<boolean> => {
     try {
-      const res = await fetch(`/api/admin/data?collection=${collection}&id=${encodeURIComponent(id)}`, {
+      const res = await fetch(apiUrl(`/api/admin/data?collection=${collection}&id=${encodeURIComponent(id)}`), {
         method: 'DELETE',
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to delete item');
       await fetchData();
@@ -135,8 +139,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateCompanySocials = async (singleData: Partial<typeof initialStaticData.companySocials>): Promise<boolean> => {
     try {
-      const res = await fetch('/api/admin/data', {
+      const res = await fetch(apiUrl('/api/admin/data'), {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection: 'companySocials', singleData }),
       });
@@ -151,8 +156,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateHeroContent = async (singleData: Partial<typeof initialStaticData.heroContent>): Promise<boolean> => {
     try {
-      const res = await fetch('/api/admin/data', {
+      const res = await fetch(apiUrl('/api/admin/data'), {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection: 'heroContent', singleData }),
       });
@@ -167,8 +173,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const resetToDefaultSeed = async (): Promise<boolean> => {
     try {
-      const res = await fetch('/api/admin/data', {
+      const res = await fetch(apiUrl('/api/admin/data'), {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'reset-seed' }),
       });

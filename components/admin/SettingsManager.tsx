@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useSiteData } from '@/lib/DataContext';
 import ConfirmModal from './ConfirmModal';
 import { parseGoogleMapsEmbedUrl, parseGoogleMapsDirectLink } from '@/lib/mapUtils';
+import { apiUrl } from '@/lib/api';
 
 export default function SettingsManager() {
   const { data, updateCompanySocials, resetToDefaultSeed } = useSiteData();
@@ -108,8 +109,9 @@ export default function SettingsManager() {
 
     setPassLoading(true);
     try {
-      const res = await fetch('/api/admin/auth', {
+      const res = await fetch(apiUrl('/api/admin/auth'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'change-password',

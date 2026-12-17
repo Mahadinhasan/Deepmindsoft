@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { apiUrl } from '@/lib/api';
 import { useSiteData } from '@/lib/DataContext';
 import ScrollReveal3D from '@/components/ScrollReveal3D';
 import FractureDestruction3D from '@/components/physics/FractureDestruction3D';
@@ -14,8 +15,9 @@ export default function NewsletterSection() {
     if (!email) return;
     setStatus('loading');
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await fetch(apiUrl('/api/newsletter'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });

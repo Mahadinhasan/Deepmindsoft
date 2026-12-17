@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useSiteData } from '@/lib/DataContext';
+import { apiUrl } from '@/lib/api';
 import { parseGoogleMapsEmbedUrl, parseGoogleMapsDirectLink } from '@/lib/mapUtils';
 import ScrollReveal3D from '@/components/ScrollReveal3D';
 import SpringElasticPhysics3D from '@/components/physics/SpringElasticPhysics3D';
@@ -34,8 +35,9 @@ export default function ContactSection() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(apiUrl('/api/contact'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });

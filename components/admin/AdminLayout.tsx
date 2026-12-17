@@ -442,6 +442,9 @@ export default function AdminLayout({ onLogout }: AdminLayoutProps) {
           50% { opacity: 0.5; }
         }
         @media (max-width: 900px) {
+          .admin-shell {
+            overflow-x: hidden;
+          }
           .admin-sidebar {
             transform: translateX(-100%);
           }
@@ -453,15 +456,126 @@ export default function AdminLayout({ onLogout }: AdminLayoutProps) {
           }
           .admin-main {
             margin-left: 0;
+            width: 100%;
           }
           .hamburger-btn {
             display: block;
+            padding: 4px 8px;
           }
           .admin-topbar {
             padding: 0 1rem;
+            gap: 0.5rem;
           }
           .admin-content {
-            padding: 1.25rem 1rem;
+            padding: 1rem;
+          }
+        }
+        @media (max-width: 640px) {
+          .bc-root,
+          .bc-sep,
+          .admin-user-info {
+            display: none;
+          }
+          .admin-profile-pill {
+            padding: 4px;
+          }
+          .top-live-btn {
+            padding: 5px 10px;
+            font-size: 0.76rem;
+          }
+          .bc-current {
+            font-size: 0.92rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+          }
+        }
+      `}</style>
+
+      {/* Global Mobile Responsive Rules Across All Admin Modules */}
+      <style jsx global>{`
+        @media (max-width: 768px) {
+          .admin-content .crud-header,
+          .admin-content .crud-toolbar {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+          }
+          .admin-content .crud-header .btn-primary-admin,
+          .admin-content .crud-toolbar .btn-primary-admin {
+            width: 100%;
+            justify-content: center;
+          }
+          .admin-content .crud-title {
+            font-size: 1.25rem !important;
+          }
+          .admin-content .services-grid,
+          .admin-content .products-grid,
+          .admin-content .portfolio-grid,
+          .admin-content .blog-grid,
+          .admin-content .team-grid,
+          .admin-content .careers-grid,
+          .admin-content .testimonials-grid,
+          .admin-content .pricing-grid,
+          .admin-content .stats-grid,
+          .admin-content .dash-grid,
+          .admin-content .settings-grid,
+          .admin-content .hero-grid,
+          .admin-content .detail-grid,
+          .admin-content .form-row-2,
+          .admin-content .form-row-3,
+          .admin-content .form-row-4,
+          .admin-content .form-grid-2,
+          .admin-content .form-grid-3,
+          .admin-content .form-grid-4,
+          .admin-content .stat-input-row,
+          .admin-content .stats-inputs-row,
+          .admin-content .price-tier-row {
+            grid-template-columns: minmax(0, 1fr) !important;
+          }
+          .admin-content .inbox-tabs,
+          .admin-content .filter-tabs,
+          .admin-content .tabs-row,
+          .admin-content .category-filters {
+            width: 100% !important;
+            max-width: 100%;
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            -webkit-overflow-scrolling: touch;
+          }
+          .admin-content .tab-btn,
+          .admin-content .filter-tab {
+            white-space: nowrap;
+            flex-shrink: 0;
+          }
+          .admin-content .table-container,
+          .admin-content .table-wrap,
+          .admin-content .inbox-table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+          }
+          .admin-content .card-actions,
+          .admin-content .modal-actions,
+          .admin-content .detail-modal-footer {
+            flex-wrap: wrap;
+          }
+          .admin-content .admin-toast {
+            left: 1rem !important;
+            right: 1rem !important;
+            top: 1rem !important;
+            text-align: center;
+          }
+        }
+        @media (max-width: 480px) {
+          .admin-content .modal-actions > button,
+          .admin-content .detail-modal-footer > a,
+          .admin-content .detail-modal-footer > button {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
           }
         }
       `}</style>
