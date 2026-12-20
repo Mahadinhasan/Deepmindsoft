@@ -6,6 +6,7 @@ import {
   products,
   processSteps,
   techCategories,
+  techMarquee,
   portfolioItems,
   portfolioCategories,
   testimonials,
@@ -51,6 +52,7 @@ export interface SiteDatabase {
   products: typeof products;
   processSteps: typeof processSteps;
   techCategories: typeof techCategories;
+  techMarquee: typeof techMarquee;
   portfolioItems: typeof portfolioItems;
   portfolioCategories: typeof portfolioCategories;
   testimonials: typeof testimonials;
@@ -151,6 +153,7 @@ export function getInitialSeedData(): SiteDatabase {
     products: JSON.parse(JSON.stringify(products)),
     processSteps: JSON.parse(JSON.stringify(processSteps)),
     techCategories: JSON.parse(JSON.stringify(techCategories)),
+    techMarquee: JSON.parse(JSON.stringify(techMarquee)),
     portfolioItems: JSON.parse(JSON.stringify(portfolioItems)),
     portfolioCategories: JSON.parse(JSON.stringify(portfolioCategories)),
     testimonials: JSON.parse(JSON.stringify(testimonials)),

@@ -122,7 +122,7 @@ export default function SettingsManager() {
       });
 
       const resData = await res.json();
-      if (!res.ok) throw new Error(resData.error || 'Failed to change password');
+      if (!res.ok) throw new Error(resData.detail || resData.error || 'Failed to change password');
 
       showToast('Admin password changed successfully!');
       setPassForm({

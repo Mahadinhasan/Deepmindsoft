@@ -209,6 +209,7 @@ def get_initial_seed_data() -> Dict[str, Any]:
         "products": copy.deepcopy(base.get("products", [])),
         "processSteps": copy.deepcopy(base.get("processSteps", [])),
         "techCategories": copy.deepcopy(base.get("techCategories", [])),
+        "techMarquee": copy.deepcopy(base.get("techMarquee", [])),
         "portfolioItems": copy.deepcopy(base.get("portfolioItems", [])),
         "portfolioCategories": copy.deepcopy(base.get("portfolioCategories", [])),
         "testimonials": copy.deepcopy(base.get("testimonials", [])),

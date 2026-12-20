@@ -30,10 +30,12 @@ export default function ContactSection() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError(null);
     try {
       const res = await fetch(apiUrl('/api/contact'), {
         method: 'POST',
@@ -41,14 +43,17 @@ export default function ContactSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      if (res.ok) {
-        await refreshData();
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(resData.detail || resData.error || 'Could not submit inquiry. Please try again.');
       }
-    } catch (err) {
+      await refreshData();
+      setSubmitted(true);
+    } catch (err: any) {
       console.error('Inquiry submission error:', err);
+      setSubmitError(err?.message || 'Backend API is currently unavailable. Please try again later.');
     } finally {
       setLoading(false);
-      setSubmitted(true);
     }
   };
 
@@ -317,6 +322,12 @@ export default function ContactSection() {
                     />
                   </div>
                 </div>
+
+                {submitError && (
+                  <p role="alert" style={{ color: '#fca5a5', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '8px', padding: '10px 14px', fontSize: '0.85rem', marginBottom: '1rem' }}>
+                    {submitError}
+                  </p>
+                )}
 
                 <button id="submit-inquiry-btn" type="submit" className="btn-primary form-submit" disabled={loading}>
                   {loading ? 'Sending to deepmind soft...' : 'Submit Project Inquiry →'}

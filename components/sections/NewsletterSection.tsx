@@ -8,12 +8,14 @@ import FractureDestruction3D from '@/components/physics/FractureDestruction3D';
 export default function NewsletterSection() {
   const { refreshData } = useSiteData();
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
     setStatus('loading');
+    setErrorMsg(null);
     try {
       const res = await fetch(apiUrl('/api/newsletter'), {
         method: 'POST',
@@ -21,13 +23,16 @@ export default function NewsletterSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      if (res.ok) {
-        await refreshData();
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(resData.detail || resData.error || 'Could not subscribe. Please try again.');
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
+      await refreshData();
       setStatus('success');
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err?.message || 'Backend API is currently unavailable. Please try again later.');
+      setStatus('error');
     }
   };
 
@@ -79,6 +84,12 @@ export default function NewsletterSection() {
                     {status === 'loading' ? 'Subscribing...' : 'Subscribe Free'}
                   </button>
                 </form>
+              )}
+
+              {status === 'error' && errorMsg && (
+                <p role="alert" style={{ color: '#fca5a5', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                  {errorMsg}
+                </p>
               )}
 
               <p className="newsletter__disclaimer">

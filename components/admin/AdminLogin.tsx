@@ -30,7 +30,7 @@ export default function AdminLogin({ onSuccess }: AdminLoginProps) {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Authentication failed. Unauthorized access.');
+        throw new Error(data.detail || data.error || 'Authentication failed. Unauthorized access.');
       }
 
       onSuccess();

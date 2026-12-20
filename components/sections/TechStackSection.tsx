@@ -1,12 +1,12 @@
 'use client';
 import { useSiteData } from '@/lib/DataContext';
-import { techMarquee } from '@/lib/data';
 import ScrollReveal3D from '@/components/ScrollReveal3D';
 import FractureDestruction3D from '@/components/physics/FractureDestruction3D';
 
 export default function TechStackSection() {
   const { data } = useSiteData();
   const techCategories = data.techCategories || [];
+  const techMarquee = data.techMarquee || [];
   const doubled = [...techMarquee, ...techMarquee];
 
   return (

@@ -3,9 +3,11 @@ import React, { useState, useEffect } from 'react';
 import AdminLogin from '@/components/admin/AdminLogin';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { apiUrl } from '@/lib/api';
+import { useSiteData } from '@/lib/DataContext';
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const { refreshData } = useSiteData();
 
   useEffect(() => {
     // Strictly verify session token with server API
@@ -16,6 +18,7 @@ export default function AdminPage() {
           const data = await res.json();
           if (data.authenticated) {
             setIsAuthenticated(true);
+            await refreshData();
             return;
           }
         }
@@ -26,10 +29,11 @@ export default function AdminPage() {
     };
 
     verifyServerSession();
-  }, []);
+  }, [refreshData]);
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = async () => {
     setIsAuthenticated(true);
+    await refreshData();
   };
 
   const handleLogout = async () => {
@@ -39,6 +43,7 @@ export default function AdminPage() {
       console.error(e);
     }
     setIsAuthenticated(false);
+    await refreshData();
   };
 
 

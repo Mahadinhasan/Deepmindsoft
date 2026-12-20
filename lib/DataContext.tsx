@@ -28,6 +28,7 @@ const fallbackInitialState: SafeSiteDatabase = {
   products: initialStaticData.products,
   processSteps: initialStaticData.processSteps,
   techCategories: initialStaticData.techCategories,
+  techMarquee: initialStaticData.techMarquee,
   portfolioItems: initialStaticData.portfolioItems,
   portfolioCategories: initialStaticData.portfolioCategories,
   testimonials: initialStaticData.testimonials,
@@ -63,18 +64,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const parseApiError = async (res: Response, fallback: string): Promise<string> => {
+    try {
+      const errJson = await res.json();
+      return errJson?.detail || errJson?.error || errJson?.message || fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await fetch(apiUrl('/api/admin/data'), { cache: 'no-store', credentials: 'include' });
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data) {
-          setData((prev) => ({
-            ...prev,
-            ...json.data,
-          }));
-        }
+      if (!res.ok) {
+        const message = await parseApiError(res, `API request failed (${res.status})`);
+        setError(message);
+        console.warn('Could not fetch dynamic data, using local static data fallback:', message);
+        return;
+      }
+      const json = await res.json();
+      if (json.data) {
+        setData((prev) => ({
+          ...prev,
+          ...json.data,
+        }));
       }
     } catch (err: any) {
       console.warn('Could not fetch dynamic data, using local static data fallback:', err);
@@ -96,10 +111,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection, item }),
       });
-      if (!res.ok) throw new Error('Failed to create item');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to create item'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to create item');
       console.error(e);
       return false;
     }
@@ -113,10 +129,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection, id, item }),
       });
-      if (!res.ok) throw new Error('Failed to update item');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to update item'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to update item');
       console.error(e);
       return false;
     }
@@ -128,10 +145,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'DELETE',
         credentials: 'include',
       });
-      if (!res.ok) throw new Error('Failed to delete item');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to delete item'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to delete item');
       console.error(e);
       return false;
     }
@@ -145,10 +163,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection: 'companySocials', singleData }),
       });
-      if (!res.ok) throw new Error('Failed to update company socials');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to update company socials'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to update company socials');
       console.error(e);
       return false;
     }
@@ -162,10 +181,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collection: 'heroContent', singleData }),
       });
-      if (!res.ok) throw new Error('Failed to update hero content');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to update hero content'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to update hero content');
       console.error(e);
       return false;
     }
@@ -179,10 +199,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'reset-seed' }),
       });
-      if (!res.ok) throw new Error('Failed to reset data');
+      if (!res.ok) throw new Error(await parseApiError(res, 'Failed to reset data'));
       await fetchData();
       return true;
     } catch (e: any) {
+      setError(e?.message || 'Failed to reset data');
       console.error(e);
       return false;
     }
