@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN || "www.deepmindsoft.tech";
+const appDomain = (process.env.NEXT_PUBLIC_APP_DOMAIN || "deepmindsoft.tech").replace(/^www\./, "");
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: [
@@ -8,10 +8,19 @@ const nextConfig: NextConfig = {
     "localhost",
     "127.0.0.1",
     appDomain,
-    "deepmindsoft.tech",
-    `www.${appDomain.replace(/^www\./, "")}`,
+    `www.${appDomain}`,
   ],
   serverExternalPackages: ["pg"],
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${appDomain}` }],
+        destination: `https://${appDomain}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

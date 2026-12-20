@@ -8,42 +8,35 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.deepmindsoft.tech";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://deepmindsoft.tech").replace("://www.", "://");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Deepmind soft | Technology You Can Trust — Enterprise Software Development in Bangladesh",
+    default: "Deepmind soft | Custom Software, Web & Mobile App Development in Bangladesh",
     template: "%s | Deepmind soft",
   },
   description:
-    "Deepmind soft is a top software development company in Dhaka, Bangladesh (UTC+6). We build enterprise custom software, ERP, CRM, SaaS platforms, Flutter mobile apps, Next.js websites, and e-commerce solutions with bKash/Nagad integration.",
+    "Deepmind soft builds reliable custom software, ERP & CRM systems, SaaS platforms, e-commerce websites, and mobile apps for businesses in Dhaka, Bangladesh and worldwide. Technology You Can Trust.",
   keywords: [
     "Deepmind soft",
-    "deepmindsoft",
     "deepmindsoft.tech",
     "Technology You Can Trust",
-    "best software company in Bangladesh",
-    "software company in Dhaka",
-    "top IT company Bangladesh",
+    "software company in Bangladesh",
+    "software development company in Dhaka",
     "custom software development Bangladesh",
-    "enterprise software development Dhaka",
+    "web development company Bangladesh",
+    "mobile app development Bangladesh",
     "ERP software Bangladesh",
-    "deepmind ERP",
-    "CRM software development Bangladesh",
-    "deepmind CRM",
-    "SaaS platform development",
+    "CRM software Bangladesh",
     "e-commerce website development Bangladesh",
-    "ShopVault BD",
-    "bKash Nagad payment gateway integration",
-    "Next.js development company Bangladesh",
-    "React development agency Dhaka",
-    "Flutter mobile app development Bangladesh",
-    "Android iOS app development Dhaka",
-    "NGO software development Bangladesh",
-    "headless commerce Bangladesh",
-    "offshore software development Bangladesh",
-    "software maintenance and LTS support Dhaka",
+    "bKash Nagad payment integration",
+    "SaaS product development",
+    "Next.js and React development agency",
+    "Flutter app development Dhaka",
+    "business automation software Bangladesh",
+    "IT solutions Dhaka",
+    "software maintenance and support Bangladesh",
   ],
   authors: [{ name: "Deepmind soft", url: siteUrl }],
   creator: "Deepmind soft",
@@ -72,9 +65,9 @@ export const metadata: Metadata = {
     apple: "/logo.png",
   },
   openGraph: {
-    title: "Deepmind soft | Technology You Can Trust — Enterprise Software Company",
+    title: "Deepmind soft | Custom Software, Web & Mobile App Development",
     description:
-      "Premier custom software, ERP, CRM, SaaS, mobile app, and e-commerce development from Dhaka, Bangladesh.",
+      "Trusted software development company in Dhaka, Bangladesh building custom software, ERP, CRM, SaaS, e-commerce websites, and mobile apps.",
     url: siteUrl,
     siteName: "Deepmind soft",
     type: "website",
@@ -90,9 +83,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Deepmind soft | Technology You Can Trust",
+    title: "Deepmind soft | Custom Software, Web & Mobile Apps",
     description:
-      "Enterprise custom software, ERP, CRM, SaaS, and mobile app development from Dhaka, Bangladesh.",
+      "Custom software, ERP, CRM, SaaS, e-commerce websites, and mobile apps built in Dhaka, Bangladesh.",
     images: ["/logo.png"],
   },
 };

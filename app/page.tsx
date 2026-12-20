@@ -24,7 +24,7 @@ import NewsletterSection from '@/components/sections/NewsletterSection';
 
 import { services, faqs, companySocials } from '@/lib/data';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.deepmindsoft.tech';
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://deepmindsoft.tech').replace('://www.', '://');
 
 export default function Home() {
   const jsonLd = {
@@ -39,7 +39,7 @@ export default function Home() {
         image: `${siteUrl}/logo.png`,
         slogan: 'Technology You Can Trust',
         description:
-          'Enterprise custom software, ERP, CRM, SaaS, mobile app, and e-commerce development company in Dhaka, Bangladesh.',
+          'Custom software, ERP, CRM, SaaS, e-commerce website, and mobile app development company in Dhaka, Bangladesh.',
         email: companySocials.email,
         telephone: companySocials.phone,
         address: {
@@ -50,6 +50,14 @@ export default function Home() {
           addressCountry: 'BD',
         },
         areaServed: ['BD', 'Worldwide'],
+        knowsAbout: [
+          'Custom Software Development',
+          'ERP & CRM Solutions',
+          'E-Commerce Website Development',
+          'Mobile App Development',
+          'SaaS Platforms',
+          'bKash & Nagad Payment Integration',
+        ],
         sameAs: [
           companySocials.facebook,
           companySocials.instagram,

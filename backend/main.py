@@ -371,7 +371,7 @@ allowed_origins = [
     origin.strip()
     for origin in os.getenv(
         "FASTAPI_CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000,https://www.deepmindsoft.tech,https://deepmindsoft.tech",
+        "http://localhost:3000,http://127.0.0.1:3000,https://deepmindsoft.tech,https://www.deepmindsoft.tech",
     ).split(",")
     if origin.strip()
 ]
