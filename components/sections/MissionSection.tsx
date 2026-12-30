@@ -61,7 +61,7 @@ export default function MissionSection() {
 
         {/* Core Values */}
         <ScrollReveal3D direction="up" delay={0.1}>
-          <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', marginTop: '4.5rem', color: '#F8FAFC' }}>
+          <h3 style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', marginTop: '4.5rem', color: 'var(--color-text)' }}>
             Core Values That Fuel Our Engineering
           </h3>
         </ScrollReveal3D>

@@ -325,6 +325,236 @@
   color: #F8FAFC !important;
 }
 
+/* ─── Comprehensive Light Mode Readability Fixes (All Sections & Buttons) ───── */
+[data-theme="light"] .why__card,
+[data-theme="light"] .value-card,
+[data-theme="light"] .benefit-card,
+[data-theme="light"] .job-card,
+[data-theme="light"] .plan-card,
+[data-theme="light"] .pricing-card,
+[data-theme="light"] .test__main,
+[data-theme="light"] .test__mini-card,
+[data-theme="light"] .stat-3d-card,
+[data-theme="light"] .why-join,
+[data-theme="light"] .map-container,
+[data-theme="light"] .contact__form-wrap,
+[data-theme="light"] .contact__socials-box,
+[data-theme="light"] .process__card,
+[data-theme="light"] .process-step,
+[data-theme="light"] .faq__item--open {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .pricing-card--highlight,
+[data-theme="light"] .plan-card--highlight {
+  background: linear-gradient(180deg, rgba(108, 99, 255, 0.06) 0%, #FFFFFF 100%) !important;
+  border: 1.5px solid #6C63FF !important;
+  box-shadow: 0 14px 36px rgba(108, 99, 255, 0.14) !important;
+}
+
+[data-theme="light"] .why__card-title,
+[data-theme="light"] .value-card__title,
+[data-theme="light"] .benefit-card__title,
+[data-theme="light"] .why-join__title,
+[data-theme="light"] .plan-card__name,
+[data-theme="light"] .test__name,
+[data-theme="light"] .test__mini-name,
+[data-theme="light"] .map-header-title,
+[data-theme="light"] .socials-box__title,
+[data-theme="light"] .form-label,
+[data-theme="light"] .blog-card__author-name,
+[data-theme="light"] .process__title,
+[data-theme="light"] .process-step__title,
+[data-theme="light"] .toggle-active,
+[data-theme="light"] .faq__q-text,
+[data-theme="light"] .industry-card__title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .why__card-desc,
+[data-theme="light"] .value-card__desc,
+[data-theme="light"] .benefit-card__desc,
+[data-theme="light"] .why-join__desc,
+[data-theme="light"] .plan-feature--included,
+[data-theme="light"] .pricing-feature,
+[data-theme="light"] .test__quote,
+[data-theme="light"] .product-card__features li,
+[data-theme="light"] .stat-3d-card__label,
+[data-theme="light"] .process__desc,
+[data-theme="light"] .pricing-card__from,
+[data-theme="light"] .pricing-card__period,
+[data-theme="light"] .plan-card__period,
+[data-theme="light"] .job-card__meta,
+[data-theme="light"] .newsletter__disclaimer,
+[data-theme="light"] .pricing__note,
+[data-theme="light"] .team-card__bio,
+[data-theme="light"] .product-card__tagline,
+[data-theme="light"] .test__role,
+[data-theme="light"] .test__mini-role {
+  color: #334155 !important;
+}
+
+[data-theme="light"] .pricing-feature--excluded,
+[data-theme="light"] .plan-feature--excluded {
+  color: #94A3B8 !important;
+}
+
+/* Fix invisible white gradient prices in light mode */
+[data-theme="light"] .pricing-card__amount,
+[data-theme="light"] .plan-card__amount,
+[data-theme="light"] .pricing-card__custom {
+  background: linear-gradient(135deg, #0F172A 0%, #334155 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+[data-theme="light"] .pricing-card__currency,
+[data-theme="light"] .plan-card__currency {
+  color: #0284C7 !important;
+}
+
+[data-theme="light"] .pricing-card__divider,
+[data-theme="light"] .plan-card__divider {
+  background: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Portfolio filter buttons */
+[data-theme="light"] .portfolio__filter-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .portfolio__filter-btn:hover {
+  border-color: #6C63FF !important;
+  color: #4F46E5 !important;
+  background: rgba(108, 99, 255, 0.06) !important;
+}
+
+[data-theme="light"] .portfolio__filter-btn--active,
+[data-theme="light"] .portfolio__filter-btn--active:hover {
+  background: linear-gradient(135deg, #6C63FF 0%, #0284C7 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+
+/* Primary button text always crisp white */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .btn-primary *,
+[data-theme="light"] .pricing-card__badge,
+[data-theme="light"] .plan-card__popular-badge,
+[data-theme="light"] .job-card__cta {
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(135deg, #5B52E0 0%, #0284C7 100%) !important;
+  box-shadow: 0 6px 20px rgba(91, 82, 224, 0.28) !important;
+}
+
+[data-theme="light"] .btn-primary:hover {
+  box-shadow: 0 10px 26px rgba(91, 82, 224, 0.38) !important;
+}
+
+/* Badges, pills, tags, links & social icons */
+[data-theme="light"] .job-skill,
+[data-theme="light"] .why-join__pill {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #1E293B !important;
+}
+
+[data-theme="light"] .job-card__dept,
+[data-theme="light"] .portfolio-card__cat,
+[data-theme="light"] .team-card__dept,
+[data-theme="light"] .team-card__role,
+[data-theme="light"] .newsletter__badge,
+[data-theme="light"] .contact-card__badge {
+  background: rgba(2, 132, 199, 0.1) !important;
+  border-color: rgba(2, 132, 199, 0.3) !important;
+  color: #0369A1 !important;
+}
+
+[data-theme="light"] .map-direct-btn {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border: 1px solid rgba(2, 132, 199, 0.35) !important;
+  color: #0369A1 !important;
+}
+
+[data-theme="light"] .map-direct-btn:hover {
+  background: #0284C7 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .team-social {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .team-social:hover {
+  background: #5B52E0 !important;
+  border-color: #5B52E0 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .tech__item:hover,
+[data-theme="light"] .tech__marquee-badge:hover {
+  background: rgba(91, 82, 224, 0.08) !important;
+  border-color: #5B52E0 !important;
+  color: #4F46E5 !important;
+}
+
+[data-theme="light"] .form-select option {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"] .test__verified {
+  background: rgba(5, 150, 105, 0.1) !important;
+  border-color: rgba(5, 150, 105, 0.3) !important;
+  color: #047857 !important;
+}
+
+[data-theme="light"] .test__progress-bar {
+  background: rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="light"] .toggle-btn {
+  background: rgba(15, 23, 42, 0.14) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+[data-theme="light"] .toggle-save {
+  background: rgba(5, 150, 105, 0.12) !important;
+  color: #047857 !important;
+}
+
+[data-theme="light"] .mission__card-label {
+  color: #4F46E5 !important;
+}
+
+[data-theme="light"] .mission__card--secondary .mission__card-label {
+  color: #0369A1 !important;
+}
+
+[data-theme="light"] .footer,
+[data-theme="light"] .footer p,
+[data-theme="light"] .footer h1,
+[data-theme="light"] .footer h2,
+[data-theme="light"] .footer h3,
+[data-theme="light"] .footer h4 {
+  color: #F8FAFC !important;
+}
+
+[data-theme="light"] .footer p {
+  color: #94A3B8 !important;
+}
+
 /* ─── Reset & Base ───────────────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;

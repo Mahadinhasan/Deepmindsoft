@@ -58,9 +58,13 @@ export default function FractureDestruction3D({
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 600);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 450);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -71,13 +75,13 @@ export default function FractureDestruction3D({
       height = canvas.parentElement.clientHeight || 450;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
-    // ─── Generate 3D Voronoi Crystalline Shards (Optimized 24 shards) ────
+    // ─── Generate 3D Voronoi Crystalline Shards (Lightweight for low-end PCs) ────
     const shards: Shard[] = [];
-    const SHARD_COUNT = 24;
+    const SHARD_COUNT = isLowEnd ? 12 : 16;
 
     const colorsLight = ['#0284C7', '#4F46E5', '#2563EB', '#7C3AED', '#E11D48'];
     const colorsDark = ['#00D4FF', '#6C63FF', '#38BDF8', '#A855F7', '#FF6B9D'];
@@ -205,13 +209,17 @@ export default function FractureDestruction3D({
     const damping = 0.95;
     const magneticReassembly = 0.035;
 
-    const loop = () => {
+    const loop = (now: number) => {
       if (!isVisible || document.hidden) {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
-      time += 0.02;
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
+      time += 0.025;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 

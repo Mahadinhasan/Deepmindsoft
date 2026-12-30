@@ -50,9 +50,13 @@ export default function RagdollPhysics3D({
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 600);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 450);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -63,7 +67,7 @@ export default function RagdollPhysics3D({
       height = canvas.parentElement.clientHeight || 450;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
@@ -145,10 +149,9 @@ export default function RagdollPhysics3D({
       return { particles: pList, sticks: sList, ox: offsetX, oy: offsetY, oz: offsetZ };
     };
 
-    // Create 2 interactive 3D mannequins in space
-    const doll1 = createRagdoll(-140, 10, 30, 0.95);
-    const doll2 = createRagdoll(140, -20, -40, 0.85);
-    const ragdolls = [doll1, doll2];
+    // Create 1 ragdoll on low-end PCs, 2 on standard PCs
+    const doll1 = createRagdoll(isLowEnd ? 0 : -140, 10, 30, 0.95);
+    const ragdolls = isLowEnd ? [doll1] : [doll1, createRagdoll(140, -20, -40, 0.85)];
 
     // ─── Interaction & Camera ──────────────────────────────────────────
     let rotX = 0.15;
@@ -209,13 +212,17 @@ export default function RagdollPhysics3D({
     const drag = 0.985;
     const gravity = 0.045; // microgravity
 
-    const loop = () => {
+    const loop = (now: number) => {
       if (!isVisible || document.hidden) {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
-      time += 0.02;
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
+      time += 0.028;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
@@ -332,20 +339,14 @@ export default function RagdollPhysics3D({
           if (isPivot) color = isLight ? '#E11D48' : '#FF6B9D';
           if (isHead) color = isLight ? '#4F46E5' : '#6C63FF';
 
-          const grad = ctx.createRadialGradient(px - r * 0.35, py - r * 0.35, r * 0.15, px, py, r);
-          if (isLight) {
-            grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-            grad.addColorStop(0.35, color);
-            grad.addColorStop(1, 'rgba(79, 70, 229, 0.2)');
-          } else {
-            grad.addColorStop(0, '#FFFFFF');
-            grad.addColorStop(0.35, color);
-            grad.addColorStop(1, 'rgba(15, 23, 42, 0.95)');
-          }
-
           ctx.beginPath();
           ctx.arc(px, py, r, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(px - r * 0.28, py - r * 0.28, r * 0.32, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
           ctx.fill();
 
           // Head visor/sensor ring in 3D

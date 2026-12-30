@@ -101,13 +101,8 @@ export default function HeroSection() {
         </div>
 
         <div className="hero__right">
-          {/* 3D Orbit Rings around mockup */}
+          {/* Dashboard Mockup - 3D floating */}
           <div className="hero__3d-scene">
-            <div className="orbit-ring orbit-ring-1" />
-            <div className="orbit-ring orbit-ring-2" />
-            <div className="orbit-ring orbit-ring-3" />
-
-            {/* Dashboard Mockup - 3D floating */}
             <div className="hero__mockup hero__mockup--3d">
               <div className="mockup__header">
                 <div className="mockup__dots">
@@ -277,51 +272,6 @@ export default function HeroSection() {
           50%  { transform: translateY(-14px) rotateX(1deg) rotateY(2deg); box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 100px rgba(108,99,255,0.2); }
           75%  { transform: translateY(-6px) rotateX(2deg) rotateY(3deg); }
           100% { transform: translateY(0px) rotateX(2deg) rotateY(-3deg); box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 80px rgba(0,212,255,0.12); }
-        }
-
-        /* Orbit Rings */
-        .orbit-ring {
-          position: absolute;
-          border-radius: 50%;
-          border: 1px solid rgba(108,99,255,0.25);
-          pointer-events: none;
-          z-index: 0;
-        }
-        .orbit-ring-1 {
-          width: 120%; height: 120%;
-          top: -10%; left: -10%;
-          border-color: rgba(108,99,255,0.2);
-          animation: orbitSpin1 12s linear infinite;
-          transform-style: preserve-3d;
-          transform: rotateX(70deg);
-        }
-        .orbit-ring-2 {
-          width: 140%; height: 140%;
-          top: -20%; left: -20%;
-          border-color: rgba(0,212,255,0.15);
-          animation: orbitSpin2 18s linear infinite;
-          transform-style: preserve-3d;
-          transform: rotateX(75deg) rotateZ(30deg);
-        }
-        .orbit-ring-3 {
-          width: 160%; height: 160%;
-          top: -30%; left: -30%;
-          border-color: rgba(255,107,157,0.1);
-          animation: orbitSpin3 24s linear infinite;
-          transform-style: preserve-3d;
-          transform: rotateX(80deg) rotateZ(60deg);
-        }
-        @keyframes orbitSpin1 {
-          from { transform: rotateX(70deg) rotateZ(0deg); }
-          to   { transform: rotateX(70deg) rotateZ(360deg); }
-        }
-        @keyframes orbitSpin2 {
-          from { transform: rotateX(75deg) rotateZ(30deg); }
-          to   { transform: rotateX(75deg) rotateZ(390deg); }
-        }
-        @keyframes orbitSpin3 {
-          from { transform: rotateX(80deg) rotateZ(60deg); }
-          to   { transform: rotateX(80deg) rotateZ(420deg); }
         }
 
         /* Floating mini cards */

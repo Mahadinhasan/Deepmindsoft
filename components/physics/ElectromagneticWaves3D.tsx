@@ -32,9 +32,13 @@ export default function ElectromagneticWaves3D({
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 500);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 400);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -45,7 +49,7 @@ export default function ElectromagneticWaves3D({
       height = canvas.parentElement.clientHeight || 400;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
@@ -93,19 +97,23 @@ export default function ElectromagneticWaves3D({
       };
     };
 
-    // ─── Electromagnetic Wave Simulation Loop (Optimized 50 points) ───────
+    // ─── Electromagnetic Wave Simulation Loop (Lightweight) ───────
     let phase = 0;
     const waveLength = 260;
     const amplitude = 65;
-    const numPoints = 50;
+    const numPoints = isLowEnd ? 28 : 36;
     const axisLength = 520;
 
-    const loop = () => {
+    const loop = (now: number) => {
       if (!isVisible || document.hidden) {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
@@ -140,73 +148,58 @@ export default function ElectromagneticWaves3D({
       const bColor = isLight ? '#E11D48' : '#FF6B9D';
 
       // ── 1. Electric Field E-Wave (Y-axis oscillation) ──
+      const k = (2 * Math.PI) / waveLength;
       ctx.beginPath();
-      let firstE = true;
       for (let i = 0; i < numPoints; i++) {
         const x = -axisLength / 2 + (i / (numPoints - 1)) * axisLength;
-        const k = (2 * Math.PI) / waveLength;
         const Ey = Math.sin(k * x - phase) * amplitude;
         const p = project(x, Ey, 0);
-
-        if (firstE) {
-          ctx.moveTo(p.px, p.py);
-          firstE = false;
-        } else {
-          ctx.lineTo(p.px, p.py);
-        }
-
-        // Draw Field Vector Arrows at regular intervals
-        if (i % 3 === 0) {
-          const pBase = project(x, 0, 0);
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(pBase.px, pBase.py);
-          ctx.lineTo(p.px, p.py);
-          ctx.strokeStyle = isLight
-            ? `rgba(2, 132, 199, ${Math.abs(Ey / amplitude) * 0.4 + 0.15})`
-            : `rgba(0, 212, 255, ${Math.abs(Ey / amplitude) * 0.5 + 0.15})`;
-          ctx.lineWidth = isLight ? 1.2 : 1.2;
-          ctx.stroke();
-          ctx.restore();
-        }
+        if (i === 0) ctx.moveTo(p.px, p.py);
+        else ctx.lineTo(p.px, p.py);
       }
       ctx.strokeStyle = eColor;
       ctx.lineWidth = isLight ? 1.8 : 2.2;
       ctx.stroke();
 
+      // Batched E-field vector lines (avoids save/restore inside loop)
+      ctx.beginPath();
+      for (let i = 0; i < numPoints; i += 3) {
+        const x = -axisLength / 2 + (i / (numPoints - 1)) * axisLength;
+        const Ey = Math.sin(k * x - phase) * amplitude;
+        const pBase = project(x, 0, 0);
+        const p = project(x, Ey, 0);
+        ctx.moveTo(pBase.px, pBase.py);
+        ctx.lineTo(p.px, p.py);
+      }
+      ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.32)' : 'rgba(0, 212, 255, 0.35)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
       // ── 2. Magnetic Field B-Wave (Z-axis oscillation, Orthogonal) ──
       ctx.beginPath();
-      let firstB = true;
       for (let i = 0; i < numPoints; i++) {
         const x = -axisLength / 2 + (i / (numPoints - 1)) * axisLength;
-        const k = (2 * Math.PI) / waveLength;
         const Bz = Math.sin(k * x - phase) * amplitude;
         const p = project(x, 0, Bz);
-
-        if (firstB) {
-          ctx.moveTo(p.px, p.py);
-          firstB = false;
-        } else {
-          ctx.lineTo(p.px, p.py);
-        }
-
-        // Draw Magnetic Field Vector Arrows
-        if (i % 3 === 0) {
-          const pBase = project(x, 0, 0);
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(pBase.px, pBase.py);
-          ctx.lineTo(p.px, p.py);
-          ctx.strokeStyle = isLight
-            ? `rgba(225, 29, 72, ${Math.abs(Bz / amplitude) * 0.4 + 0.15})`
-            : `rgba(255, 107, 157, ${Math.abs(Bz / amplitude) * 0.45 + 0.12})`;
-          ctx.lineWidth = isLight ? 1.2 : 1.2;
-          ctx.stroke();
-          ctx.restore();
-        }
+        if (i === 0) ctx.moveTo(p.px, p.py);
+        else ctx.lineTo(p.px, p.py);
       }
       ctx.strokeStyle = bColor;
       ctx.lineWidth = isLight ? 1.8 : 2.0;
+      ctx.stroke();
+
+      // Batched B-field vector lines
+      ctx.beginPath();
+      for (let i = 0; i < numPoints; i += 3) {
+        const x = -axisLength / 2 + (i / (numPoints - 1)) * axisLength;
+        const Bz = Math.sin(k * x - phase) * amplitude;
+        const pBase = project(x, 0, 0);
+        const p = project(x, 0, Bz);
+        ctx.moveTo(pBase.px, pBase.py);
+        ctx.lineTo(p.px, p.py);
+      }
+      ctx.strokeStyle = isLight ? 'rgba(225, 29, 72, 0.30)' : 'rgba(255, 107, 157, 0.32)';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
     };
 

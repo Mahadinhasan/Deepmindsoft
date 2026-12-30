@@ -114,12 +114,12 @@ export default function ContactSection() {
                 <div>
                   <h4 className="contact-card__title">Direct Emails</h4>
                   <p className="contact-card__text">
-                    <strong>Inquiries:</strong> <a href={`mailto:${companySocials.email}`} style={{ color: '#00d4ff' }}>{companySocials.email}</a><br />
-                    <strong>Careers:</strong> <a href={`mailto:${(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}`} style={{ color: '#cbd5e1' }}>{(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}</a>
+                    <strong>Inquiries:</strong> <a href={`mailto:${companySocials.email}`} style={{ color: 'var(--color-secondary)', fontWeight: 600 }}>{companySocials.email}</a><br />
+                    <strong>Careers:</strong> <a href={`mailto:${(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}`} style={{ color: 'var(--color-text-secondary)' }}>{(companySocials as any).careersEmail || 'hr@deepmindsoft.com'}</a>
                     {(companySocials as any).supportEmail && (
                       <>
                         <br />
-                        <strong>Support:</strong> <a href={`mailto:${(companySocials as any).supportEmail}`} style={{ color: '#cbd5e1' }}>{(companySocials as any).supportEmail}</a>
+                        <strong>Support:</strong> <a href={`mailto:${(companySocials as any).supportEmail}`} style={{ color: 'var(--color-text-secondary)' }}>{(companySocials as any).supportEmail}</a>
                       </>
                     )}
                   </p>

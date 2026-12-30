@@ -81,7 +81,7 @@ export default function AboutSection() {
 
               {/* Achievements */}
               <div className="glass-card about__achievements-card" style={{ padding: '1.75rem' }}>
-                <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, marginBottom: '1.25rem', fontSize: '1rem', color: '#F8FAFC' }}>
+                <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, marginBottom: '1.25rem', fontSize: '1rem', color: 'var(--color-text)' }}>
                   Key Milestones &amp; Accreditations
                 </h3>
                 <ul className="about__achievements">

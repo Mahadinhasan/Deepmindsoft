@@ -55,9 +55,13 @@ export default function SpringElasticPhysics3D({
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 600);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 450);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -68,14 +72,14 @@ export default function SpringElasticPhysics3D({
       height = canvas.parentElement.clientHeight || 450;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
-    // ─── 3D Elastic Lattice Mesh (Lightweight 5x4x2 = 40 nodes) ───────
-    const COLS = 5;
-    const ROWS = 4;
-    const LAYERS = 2;
+    // ─── 3D Elastic Lattice Mesh (Lightweight for low-end PCs) ───────
+    const COLS = isLowEnd ? 4 : 5;
+    const ROWS = 3;
+    const LAYERS = isLowEnd ? 1 : 2;
     const SPACING_X = 125;
     const SPACING_Y = 100;
     const SPACING_Z = 80;
@@ -231,13 +235,17 @@ export default function SpringElasticPhysics3D({
     const damping = 0.94;
     const restoreForce = 0.012;
 
-    const loop = () => {
+    const loop = (now: number) => {
       if (!isVisible || document.hidden) {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
-      time += 0.025;
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
+      time += 0.03;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
@@ -346,7 +354,7 @@ export default function SpringElasticPhysics3D({
         ctx.stroke();
       });
 
-      // ─── 4. Render 3D Mass Nodes (Depth Sorted) ──
+      // ─── 4. Render 3D Mass Nodes (Depth Sorted, Lightweight) ──
       const projected = nodes
         .map((node) => ({ node, ...project(node.x, node.y, node.z) }))
         .sort((a, b) => b.pz - a.pz);
@@ -355,21 +363,14 @@ export default function SpringElasticPhysics3D({
         const r = Math.max(2.8, node.radius * scale);
         const baseColor = isLight ? node.colorLight : node.colorDark;
 
-        // 3D Sphere Highlight Shading
-        const grad = ctx.createRadialGradient(px - r * 0.35, py - r * 0.35, r * 0.1, px, py, r);
-        if (isLight) {
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-          grad.addColorStop(0.35, 'rgba(99, 102, 241, 0.65)');
-          grad.addColorStop(1, 'rgba(79, 70, 229, 0.2)');
-        } else {
-          grad.addColorStop(0, '#FFFFFF');
-          grad.addColorStop(0.35, baseColor);
-          grad.addColorStop(1, 'rgba(15, 23, 42, 0.95)');
-        }
-
         ctx.beginPath();
         ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
+        ctx.fillStyle = baseColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px - r * 0.28, py - r * 0.28, r * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
         ctx.fill();
       });
     };

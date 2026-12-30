@@ -51,10 +51,15 @@ export default function MolecularDynamics3D({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId = 0;
+    let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33; // ~20fps low-end, ~30fps standard
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 400);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 400);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -65,7 +70,7 @@ export default function MolecularDynamics3D({
       height = canvas.parentElement.clientHeight || 400;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
@@ -81,7 +86,7 @@ export default function MolecularDynamics3D({
       { element: 'H', colorDark: '#38BDF8', colorLight: '#2563EB', r: 4.8 },
     ];
 
-    const NODE_COUNT = 26;
+    const NODE_COUNT = isLowEnd ? 14 : 18;
     for (let i = 0; i < NODE_COUNT; i++) {
       const u = Math.random();
       const v = Math.random();
@@ -162,8 +167,16 @@ export default function MolecularDynamics3D({
     const kHarmonic = 0.035;
     const damping = 0.985;
 
-    const loop = () => {
-      animId = requestAnimationFrame(loop);
+    const loop = (now: number) => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
@@ -243,26 +256,43 @@ export default function MolecularDynamics3D({
         const r = atom.radius * scale;
         const currentColor = isLight ? atom.colorLight : atom.colorDark;
 
-        // Radial gradient glow
-        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.15, px, py, r);
-        grad.addColorStop(0, '#FFFFFF');
-        grad.addColorStop(0.35, currentColor);
-        grad.addColorStop(1, isLight ? 'rgba(30, 41, 59, 0.65)' : 'rgba(15, 23, 42, 0.95)');
-
         ctx.beginPath();
         ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.shadowColor = currentColor;
-        ctx.shadowBlur = isLight ? 14 * scale : 16 * scale;
+        ctx.fillStyle = currentColor;
         ctx.fill();
-        ctx.shadowBlur = 0;
+
+        // Lightweight specular highlight instead of shadowBlur + radial gradient
+        ctx.beginPath();
+        ctx.arc(px - r * 0.28, py - r * 0.28, r * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fill();
       });
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !animId && !document.hidden && !reducedMotion) {
+          animId = requestAnimationFrame(loop);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    if (canvas.parentElement) io.observe(canvas.parentElement);
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && isVisible && !animId && !reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     animId = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(animId);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('touchmove', onPointerMove);

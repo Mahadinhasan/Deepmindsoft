@@ -18,24 +18,21 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
-  // Load theme preference on mount
+  // Always default to light mode unless the user explicitly switches to dark mode
   useEffect(() => {
-    const saved = localStorage.getItem('deepmind_theme') as 'dark' | 'light' | null;
-    if (saved === 'light' || saved === 'dark') {
-      setTheme(saved);
-      document.documentElement.setAttribute('data-theme', saved);
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+    const saved = localStorage.getItem('deepmind_theme_v2') as 'dark' | 'light' | null;
+    const initialTheme = saved === 'dark' ? 'dark' : 'light';
+    setTheme(initialTheme);
+    document.documentElement.setAttribute('data-theme', initialTheme);
   }, []);
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
     document.documentElement.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('deepmind_theme', nextTheme);
+    localStorage.setItem('deepmind_theme_v2', nextTheme);
   };
 
   useEffect(() => {
@@ -301,6 +298,7 @@ export default function Navbar() {
           background: var(--color-surface-hover);
         }
         .navbar__link--active { color: #00D4FF; font-weight: 600; }
+        :global([data-theme="light"]) .navbar__link--active { color: #4F46E5; font-weight: 700; }
         
         .navbar__actions {
           display: flex;

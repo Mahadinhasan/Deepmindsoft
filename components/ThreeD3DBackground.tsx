@@ -25,15 +25,6 @@ interface Node3D {
   mass: number;
 }
 
-interface Satellite {
-  orbitIndex: number;
-  theta: number;
-  speed: number;
-  radius: number;
-  color: string;
-  trail: { x: number; y: number; z: number }[];
-}
-
 export default function ThreeD3DBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isLightMode, setIsLightMode] = useState(false);
@@ -58,11 +49,15 @@ export default function ThreeD3DBackground() {
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
 
-    // Optimized DPR cap to reduce GPU rasterization load
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Optimized DPR cap to reduce GPU rasterization load on low-end PCs
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -73,7 +68,7 @@ export default function ThreeD3DBackground() {
       height = canvas.parentElement.clientHeight || window.innerHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
@@ -94,8 +89,8 @@ export default function ThreeD3DBackground() {
     let targetRotX = 0.25;
     let targetRotY = -0.3;
 
-    // ─── AGX Multiphysics: 3D Particle Elastic Lattice (Optimized 38 nodes) ──
-    const NODE_COUNT = 38;
+    // ─── AGX Multiphysics: 3D Particle Elastic Lattice (Lightweight) ──
+    const NODE_COUNT = isLowEnd ? 18 : 26;
     const nodes: Node3D[] = [];
     const colors = ['#00D4FF', '#6C63FF', '#10B981', '#FF6B9D', '#38BDF8'];
 
@@ -126,24 +121,6 @@ export default function ThreeD3DBackground() {
         mass: 1.0 + Math.random() * 0.5,
       });
     }
-
-    // ─── Scientific Orbital System ───────────────────────────────────────────
-    const ORBITS = [
-      { radiusX: 280, radiusZ: 280, tiltX: 0.55, tiltZ: 0.2, speed: 0.008, color: 'rgba(0, 212, 255, 0.45)' },
-      { radiusX: 380, radiusZ: 320, tiltX: -0.4, tiltZ: 0.7, speed: 0.005, color: 'rgba(108, 99, 255, 0.45)' },
-      { radiusX: 490, radiusZ: 440, tiltX: 0.85, tiltZ: -0.35, speed: 0.0035, color: 'rgba(255, 107, 157, 0.4)' },
-      { radiusX: 180, radiusZ: 180, tiltX: -0.2, tiltZ: -0.5, speed: 0.014, color: 'rgba(16, 185, 129, 0.45)' },
-    ];
-
-    const satellites: Satellite[] = [
-      { orbitIndex: 0, theta: 0, speed: 0.012, radius: 6.5, color: '#00D4FF', trail: [] },
-      { orbitIndex: 0, theta: Math.PI, speed: 0.012, radius: 4.5, color: '#38BDF8', trail: [] },
-      { orbitIndex: 1, theta: 1.2, speed: 0.008, radius: 7.5, color: '#6C63FF', trail: [] },
-      { orbitIndex: 1, theta: 4.2, speed: 0.008, radius: 5.0, color: '#8B83FF', trail: [] },
-      { orbitIndex: 2, theta: 2.5, speed: 0.0055, radius: 8.5, color: '#FF6B9D', trail: [] },
-      { orbitIndex: 2, theta: 5.7, speed: 0.0055, radius: 4.5, color: '#F43F5E', trail: [] },
-      { orbitIndex: 3, theta: 0.8, speed: 0.018, radius: 5.5, color: '#10B981', trail: [] },
-    ];
 
     // ─── Input Handlers (Mouse & Touch) ──────────────────────────────────────
     const onPointerMove = (clientX: number, clientY: number) => {
@@ -231,7 +208,11 @@ export default function ThreeD3DBackground() {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (time - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = time;
 
       // Lerp mouse and camera
       mouse.x += (mouse.targetX - mouse.x) * 0.08;
@@ -247,123 +228,7 @@ export default function ThreeD3DBackground() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // ── 1. Gravitational Singularity Core (Hub) ──────────────────────────
-      const coreProj = project3D({ x: 0, y: 0, z: 0 }, originX, originY);
-      if (coreProj) {
-        const pulse = 1 + Math.sin(time * 0.003) * 0.12;
-        const grad = ctx.createRadialGradient(
-          coreProj.x, coreProj.y, 2,
-          coreProj.x, coreProj.y, 75 * coreProj.scale * pulse
-        );
-        if (isLight) {
-          grad.addColorStop(0, 'rgba(79, 70, 229, 0.35)');
-          grad.addColorStop(0.3, 'rgba(2, 132, 199, 0.15)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        } else {
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          grad.addColorStop(0.2, 'rgba(0, 212, 255, 0.8)');
-          grad.addColorStop(0.5, 'rgba(108, 99, 255, 0.35)');
-          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        }
-
-        ctx.beginPath();
-        ctx.arc(coreProj.x, coreProj.y, 75 * coreProj.scale * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // High-density core point
-        ctx.beginPath();
-        ctx.arc(coreProj.x, coreProj.y, (isLight ? 3.5 : 5) * coreProj.scale, 0, Math.PI * 2);
-        ctx.fillStyle = isLight ? '#4F46E5' : '#FFFFFF';
-        ctx.fill();
-      }
-
-      // ── 2. Render 3D Inclined Keplerian Orbit Paths ──────────────────────
-      ORBITS.forEach((orbit, oIdx) => {
-        ctx.beginPath();
-        const steps = 44;
-        let first = true;
-
-        for (let s = 0; s <= steps; s++) {
-          const angle = (s / steps) * Math.PI * 2;
-          const rawX = Math.cos(angle) * orbit.radiusX;
-          const rawZ = Math.sin(angle) * orbit.radiusZ;
-
-          const tiltedY = rawX * Math.sin(orbit.tiltX) + rawZ * Math.sin(orbit.tiltZ);
-          const tiltedX = rawX * Math.cos(orbit.tiltX);
-          const tiltedZ = rawZ * Math.cos(orbit.tiltZ);
-
-          const proj = project3D({ x: tiltedX, y: tiltedY, z: tiltedZ }, originX, originY);
-          if (proj) {
-            if (first) {
-              ctx.moveTo(proj.x, proj.y);
-              first = false;
-            } else {
-              ctx.lineTo(proj.x, proj.y);
-            }
-          }
-        }
-        ctx.strokeStyle = isLight ? `rgba(79, 70, 229, 0.28)` : orbit.color;
-        ctx.lineWidth = oIdx === 0 ? 1.6 : 1.0;
-        ctx.setLineDash(oIdx % 2 === 1 ? [4, 4] : []);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
-
-      // ── 3. Orbiting Satellites with Light Trails ──────────────────────────
-      satellites.forEach((sat) => {
-        sat.theta += sat.speed;
-        const orbit = ORBITS[sat.orbitIndex];
-        const rawX = Math.cos(sat.theta) * orbit.radiusX;
-        const rawZ = Math.sin(sat.theta) * orbit.radiusZ;
-
-        const satX = rawX * Math.cos(orbit.tiltX);
-        const satY = rawX * Math.sin(orbit.tiltX) + rawZ * Math.sin(orbit.tiltZ);
-        const satZ = rawZ * Math.cos(orbit.tiltZ);
-
-        // Store trail
-        sat.trail.push({ x: satX, y: satY, z: satZ });
-        if (sat.trail.length > 22) sat.trail.shift();
-
-        // Draw trail
-        if (sat.trail.length > 1) {
-          ctx.beginPath();
-          let trailStarted = false;
-          sat.trail.forEach((tp) => {
-            const p = project3D(tp, originX, originY);
-            if (p) {
-              if (!trailStarted) {
-                ctx.moveTo(p.x, p.y);
-                trailStarted = true;
-              } else {
-                ctx.lineTo(p.x, p.y);
-              }
-            }
-          });
-          ctx.strokeStyle = sat.color;
-          ctx.lineWidth = 2 * (project3D({ x: satX, y: satY, z: satZ }, originX, originY)?.scale || 1);
-          ctx.stroke();
-        }
-
-        // Draw Satellite Head
-        const satProj = project3D({ x: satX, y: satY, z: satZ }, originX, originY);
-        if (satProj) {
-          ctx.beginPath();
-          ctx.arc(satProj.x, satProj.y, sat.radius * satProj.scale, 0, Math.PI * 2);
-          ctx.fillStyle = sat.color;
-          ctx.shadowColor = sat.color;
-          ctx.shadowBlur = 18;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(satProj.x, satProj.y, (sat.radius * 0.45) * satProj.scale, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
-      });
-
-      // ── 4. AGX Multiphysics: Spring Lattices & Particle Dynamics ────────
+      // ── 1. AGX Multiphysics: Spring Lattices & Particle Dynamics ────────
       // Physics step for nodes
       nodes.forEach((node) => {
         // Elastic spring force to baseline equilibrium
@@ -422,16 +287,13 @@ export default function ThreeD3DBackground() {
         if (sw.r >= sw.maxR) {
           mouse.shockwaves.splice(i, 1);
         } else {
-          // Render Shockwave Ring
+          // Render Shockwave Ring (lightweight, no shadowBlur)
           const alpha = 1 - sw.r / sw.maxR;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(0, 212, 255, ${alpha * 0.6})`;
-          ctx.lineWidth = 2.5 * alpha;
-          ctx.shadowColor = '#00D4FF';
-          ctx.shadowBlur = 20;
+          ctx.strokeStyle = isLight ? `rgba(2, 132, 199, ${alpha * 0.45})` : `rgba(0, 212, 255, ${alpha * 0.6})`;
+          ctx.lineWidth = 2.2 * alpha;
           ctx.stroke();
-          ctx.shadowBlur = 0;
         }
       }
 
@@ -455,7 +317,7 @@ export default function ThreeD3DBackground() {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha * 0.45})` : `rgba(0, 212, 255, ${alpha})`;
+            ctx.strokeStyle = isLight ? `rgba(79, 70, 229, ${alpha * 0.65})` : `rgba(0, 212, 255, ${alpha})`;
             ctx.lineWidth = 1.0 * ((p1.scale + p2.scale) * 0.5);
             ctx.stroke();
           }
@@ -524,7 +386,7 @@ export default function ThreeD3DBackground() {
         overflow: 'hidden',
         pointerEvents: 'none',
         zIndex: 0,
-        opacity: isLightMode ? 0.38 : 0.85,
+        opacity: isLightMode ? 0.58 : 0.9,
       }}
     >
       <canvas

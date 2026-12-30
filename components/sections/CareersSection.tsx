@@ -51,7 +51,7 @@ export default function CareersSection() {
         {/* Benefits Grid */}
         <div style={{ marginBottom: '4rem' }}>
           <ScrollReveal3D direction="up" delay={0.15}>
-            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', color: '#F8FAFC' }}>
+            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', color: 'var(--color-text)' }}>
               Perks & Compensation
             </h3>
           </ScrollReveal3D>
@@ -74,7 +74,7 @@ export default function CareersSection() {
         {/* Open Job Listings */}
         <div>
           <ScrollReveal3D direction="up" delay={0.2}>
-            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', color: '#F8FAFC' }}>
+            <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: '1.5rem', textAlign: 'center', marginBottom: '2.5rem', color: 'var(--color-text)' }}>
               Open Positions in Dhaka & Remote ({jobListings.length})
             </h3>
           </ScrollReveal3D>

@@ -32,9 +32,13 @@ export default function WaveRipplePhysics3D({
 
     let animId = 0;
     let isVisible = true;
+    let lastFrameTime = 0;
+    const isLowEnd = (navigator.hardwareConcurrency || 4) <= 4;
+    const frameInterval = isLowEnd ? 50 : 33;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 500);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 400);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = isLowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
@@ -45,14 +49,14 @@ export default function WaveRipplePhysics3D({
       height = canvas.parentElement.clientHeight || 400;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', handleResize);
 
-    // ─── 3D Perspective Wave Grid (Optimized 26x18 = 468 grid points) ────
-    const COLS = 26;
-    const ROWS = 18;
-    const cellSpacing = 36;
+    // ─── 3D Perspective Wave Grid (Lightweight for low-end PCs) ────
+    const COLS = isLowEnd ? 16 : 20;
+    const ROWS = isLowEnd ? 10 : 12;
+    const cellSpacing = isLowEnd ? 52 : 44;
 
     // Dual buffer wave simulation
     let uCurr = new Float32Array(COLS * ROWS);
@@ -120,12 +124,16 @@ export default function WaveRipplePhysics3D({
     };
 
     // ─── Main Wave Equation Loop ──────────────────────────────────────────
-    const loop = () => {
+    const loop = (now: number) => {
       if (!isVisible || document.hidden) {
         animId = 0;
         return;
       }
-      animId = requestAnimationFrame(loop);
+      if (!reducedMotion) {
+        animId = requestAnimationFrame(loop);
+      }
+      if (now - lastFrameTime < frameInterval && lastFrameTime !== 0) return;
+      lastFrameTime = now;
 
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
